@@ -2,15 +2,20 @@
 
 import {
   Archive,
+  BookOpen,
+  Box,
   ChevronDown,
   Download,
   FileText,
   Film,
   Image as ImageIcon,
   Music,
+  Presentation,
+  Table,
+  Type,
   X,
 } from "lucide-react";
-import { formatBytes, getFileCategory } from "@/lib/formats";
+import { formatBytes, getFileCategory, getFormatInfo } from "@/lib/formats";
 import { ConversionQueueItem } from "@/types";
 
 interface QueueRowItemProps {
@@ -27,6 +32,7 @@ export function QueueRowItem({
   onDownload,
 }: QueueRowItemProps) {
   const category = getFileCategory(item.originalName);
+  const info = getFormatInfo(item.originalName);
 
   const renderIcon = () => {
     switch (category) {
@@ -36,6 +42,16 @@ export function QueueRowItem({
         return <Music className="w-5 h-5 text-technical-blue" />;
       case "image":
         return <ImageIcon className="w-5 h-5 text-technical-green" />;
+      case "spreadsheet_data":
+        return <Table className="w-5 h-5 text-emerald-500" />;
+      case "presentation":
+        return <Presentation className="w-5 h-5 text-amber-500" />;
+      case "ebook":
+        return <BookOpen className="w-5 h-5 text-indigo-500" />;
+      case "font":
+        return <Type className="w-5 h-5 text-purple-500" />;
+      case "3d_cad":
+        return <Box className="w-5 h-5 text-cyan-500" />;
       case "archive":
         return <Archive className="w-5 h-5 text-text-primary" />;
       default:
@@ -66,10 +82,22 @@ export function QueueRowItem({
           <span className="text-sm text-text-primary font-medium truncate" title={item.originalName}>
             {item.originalName}
           </span>
-          <div className="flex items-center gap-1.5 font-mono text-xs text-text-secondary">
+          <div className="flex items-center gap-1.5 font-mono text-[11px] text-text-secondary truncate">
             <span>{formatBytes(item.sizeBytes)}</span>
-            <span>•</span>
-            <span>{item.addedAt}</span>
+            {info?.recommended_engine && info.recommended_engine.length > 0 && (
+              <>
+                <span>•</span>
+                <span className="text-signal-orange/90 font-medium">
+                  {info.recommended_engine[0]}
+                </span>
+              </>
+            )}
+            {info?.subcategory && (
+              <>
+                <span>•</span>
+                <span className="truncate">{info.subcategory}</span>
+              </>
+            )}
           </div>
         </div>
       </div>

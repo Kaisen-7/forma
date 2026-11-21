@@ -246,7 +246,7 @@ export function ConverterView({ onQueueUpdate }: ConverterViewProps) {
           Convert any file format.
         </h1>
         <p className="font-mono text-xs text-text-secondary tracking-normal">
-          VIDEO · AUDIO · IMAGE · DOCUMENT · ARCHIVE — MAX 500 MB
+          10 CATEGORIES · 90+ FORMATS · MAX 500 MB
         </p>
       </section>
 

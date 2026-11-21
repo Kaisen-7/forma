@@ -1,0 +1,1340 @@
+{
+  "version": "1.0.0",
+  "description": "Daftar tipe file terstruktur lengkap dengan MIME type untuk aplikasi web file converter",
+  "categories": [
+    {
+      "id": "image",
+      "label": "Gambar (Image)",
+      "recommended_engine": [
+        "ImageMagick",
+        "Sharp"
+      ],
+      "formats": [
+        {
+          "ext": "jpg",
+          "extensions": [
+            ".jpg",
+            ".jpeg"
+          ],
+          "name": "JPEG Image",
+          "subcategory": "Raster",
+          "mime": "image/jpeg",
+          "mime_types": [
+            "image/jpeg",
+            "image/pjpeg"
+          ]
+        },
+        {
+          "ext": "png",
+          "extensions": [
+            ".png"
+          ],
+          "name": "Portable Network Graphics",
+          "subcategory": "Raster",
+          "mime": "image/png",
+          "mime_types": [
+            "image/png"
+          ]
+        },
+        {
+          "ext": "webp",
+          "extensions": [
+            ".webp"
+          ],
+          "name": "WebP Image",
+          "subcategory": "Raster",
+          "mime": "image/webp",
+          "mime_types": [
+            "image/webp"
+          ]
+        },
+        {
+          "ext": "gif",
+          "extensions": [
+            ".gif"
+          ],
+          "name": "Graphics Interchange Format",
+          "subcategory": "Raster",
+          "mime": "image/gif",
+          "mime_types": [
+            "image/gif"
+          ]
+        },
+        {
+          "ext": "bmp",
+          "extensions": [
+            ".bmp"
+          ],
+          "name": "Bitmap Image",
+          "subcategory": "Raster",
+          "mime": "image/bmp",
+          "mime_types": [
+            "image/bmp",
+            "image/x-ms-bmp"
+          ]
+        },
+        {
+          "ext": "tiff",
+          "extensions": [
+            ".tiff",
+            ".tif"
+          ],
+          "name": "Tagged Image File Format",
+          "subcategory": "Raster",
+          "mime": "image/tiff",
+          "mime_types": [
+            "image/tiff"
+          ]
+        },
+        {
+          "ext": "ico",
+          "extensions": [
+            ".ico"
+          ],
+          "name": "Icon File",
+          "subcategory": "Raster",
+          "mime": "image/x-icon",
+          "mime_types": [
+            "image/x-icon",
+            "image/vnd.microsoft.icon"
+          ]
+        },
+        {
+          "ext": "avif",
+          "extensions": [
+            ".avif"
+          ],
+          "name": "AV1 Image File Format",
+          "subcategory": "Raster",
+          "mime": "image/avif",
+          "mime_types": [
+            "image/avif"
+          ]
+        },
+        {
+          "ext": "heic",
+          "extensions": [
+            ".heic",
+            ".heif"
+          ],
+          "name": "High Efficiency Image Container",
+          "subcategory": "Raster",
+          "mime": "image/heic",
+          "mime_types": [
+            "image/heic",
+            "image/heif"
+          ]
+        },
+        {
+          "ext": "svg",
+          "extensions": [
+            ".svg"
+          ],
+          "name": "Scalable Vector Graphics",
+          "subcategory": "Vektor & Desain",
+          "mime": "image/svg+xml",
+          "mime_types": [
+            "image/svg+xml"
+          ]
+        },
+        {
+          "ext": "eps",
+          "extensions": [
+            ".eps"
+          ],
+          "name": "Encapsulated PostScript",
+          "subcategory": "Vektor & Desain",
+          "mime": "application/postscript",
+          "mime_types": [
+            "application/postscript",
+            "image/x-eps"
+          ]
+        },
+        {
+          "ext": "ai",
+          "extensions": [
+            ".ai"
+          ],
+          "name": "Adobe Illustrator",
+          "subcategory": "Vektor & Desain",
+          "mime": "application/postscript",
+          "mime_types": [
+            "application/postscript",
+            "application/illustrator"
+          ]
+        },
+        {
+          "ext": "psd",
+          "extensions": [
+            ".psd"
+          ],
+          "name": "Adobe Photoshop Document",
+          "subcategory": "Vektor & Desain",
+          "mime": "image/vnd.adobe.photoshop",
+          "mime_types": [
+            "image/vnd.adobe.photoshop",
+            "application/x-photoshop"
+          ]
+        },
+        {
+          "ext": "cdr",
+          "extensions": [
+            ".cdr"
+          ],
+          "name": "CorelDRAW Image",
+          "subcategory": "Vektor & Desain",
+          "mime": "application/vnd.corel-draw",
+          "mime_types": [
+            "application/vnd.corel-draw",
+            "image/x-coreldraw"
+          ]
+        },
+        {
+          "ext": "xcf",
+          "extensions": [
+            ".xcf"
+          ],
+          "name": "GIMP Image",
+          "subcategory": "Vektor & Desain",
+          "mime": "image/x-xcf",
+          "mime_types": [
+            "image/x-xcf"
+          ]
+        },
+        {
+          "ext": "raw",
+          "extensions": [
+            ".raw"
+          ],
+          "name": "Generic RAW Image",
+          "subcategory": "Kamera RAW",
+          "mime": "image/x-raw",
+          "mime_types": [
+            "image/x-raw"
+          ]
+        },
+        {
+          "ext": "cr2",
+          "extensions": [
+            ".cr2"
+          ],
+          "name": "Canon RAW 2",
+          "subcategory": "Kamera RAW",
+          "mime": "image/x-canon-cr2",
+          "mime_types": [
+            "image/x-canon-cr2"
+          ]
+        },
+        {
+          "ext": "nef",
+          "extensions": [
+            ".nef"
+          ],
+          "name": "Nikon Electronic Format",
+          "subcategory": "Kamera RAW",
+          "mime": "image/x-nikon-nef",
+          "mime_types": [
+            "image/x-nikon-nef"
+          ]
+        },
+        {
+          "ext": "arw",
+          "extensions": [
+            ".arw"
+          ],
+          "name": "Sony Alpha RAW",
+          "subcategory": "Kamera RAW",
+          "mime": "image/x-sony-arw",
+          "mime_types": [
+            "image/x-sony-arw"
+          ]
+        },
+        {
+          "ext": "dng",
+          "extensions": [
+            ".dng"
+          ],
+          "name": "Digital Negative",
+          "subcategory": "Kamera RAW",
+          "mime": "image/x-adobe-dng",
+          "mime_types": [
+            "image/x-adobe-dng"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "document",
+      "label": "Dokumen (Document)",
+      "recommended_engine": [
+        "LibreOffice",
+        "Pandoc"
+      ],
+      "formats": [
+        {
+          "ext": "pdf",
+          "extensions": [
+            ".pdf"
+          ],
+          "name": "Portable Document Format",
+          "subcategory": "Word & Teks",
+          "mime": "application/pdf",
+          "mime_types": [
+            "application/pdf"
+          ]
+        },
+        {
+          "ext": "docx",
+          "extensions": [
+            ".docx"
+          ],
+          "name": "Microsoft Word (OpenXML)",
+          "subcategory": "Word & Teks",
+          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "mime_types": [
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          ]
+        },
+        {
+          "ext": "doc",
+          "extensions": [
+            ".doc"
+          ],
+          "name": "Microsoft Word (Legacy)",
+          "subcategory": "Word & Teks",
+          "mime": "application/msword",
+          "mime_types": [
+            "application/msword"
+          ]
+        },
+        {
+          "ext": "odt",
+          "extensions": [
+            ".odt"
+          ],
+          "name": "OpenDocument Text",
+          "subcategory": "Word & Teks",
+          "mime": "application/vnd.oasis.opendocument.text",
+          "mime_types": [
+            "application/vnd.oasis.opendocument.text"
+          ]
+        },
+        {
+          "ext": "rtf",
+          "extensions": [
+            ".rtf"
+          ],
+          "name": "Rich Text Format",
+          "subcategory": "Word & Teks",
+          "mime": "application/rtf",
+          "mime_types": [
+            "application/rtf",
+            "text/rtf"
+          ]
+        },
+        {
+          "ext": "txt",
+          "extensions": [
+            ".txt"
+          ],
+          "name": "Plain Text",
+          "subcategory": "Word & Teks",
+          "mime": "text/plain",
+          "mime_types": [
+            "text/plain"
+          ]
+        },
+        {
+          "ext": "md",
+          "extensions": [
+            ".md"
+          ],
+          "name": "Markdown",
+          "subcategory": "Word & Teks",
+          "mime": "text/markdown",
+          "mime_types": [
+            "text/markdown",
+            "text/x-markdown"
+          ]
+        },
+        {
+          "ext": "html",
+          "extensions": [
+            ".html",
+            ".htm"
+          ],
+          "name": "HyperText Markup Language",
+          "subcategory": "Web & Markup",
+          "mime": "text/html",
+          "mime_types": [
+            "text/html"
+          ]
+        },
+        {
+          "ext": "xml",
+          "extensions": [
+            ".xml"
+          ],
+          "name": "Extensible Markup Language",
+          "subcategory": "Web & Markup",
+          "mime": "application/xml",
+          "mime_types": [
+            "application/xml",
+            "text/xml"
+          ]
+        },
+        {
+          "ext": "tex",
+          "extensions": [
+            ".tex"
+          ],
+          "name": "LaTeX Source Document",
+          "subcategory": "Web & Markup",
+          "mime": "application/x-tex",
+          "mime_types": [
+            "application/x-tex",
+            "text/x-tex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spreadsheet_data",
+      "label": "Spreadsheet & Data",
+      "recommended_engine": [
+        "LibreOffice",
+        "Pandas",
+        "jq"
+      ],
+      "formats": [
+        {
+          "ext": "xlsx",
+          "extensions": [
+            ".xlsx"
+          ],
+          "name": "Microsoft Excel (OpenXML)",
+          "subcategory": "Spreadsheet",
+          "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "mime_types": [
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          ]
+        },
+        {
+          "ext": "xls",
+          "extensions": [
+            ".xls"
+          ],
+          "name": "Microsoft Excel (Legacy)",
+          "subcategory": "Spreadsheet",
+          "mime": "application/vnd.ms-excel",
+          "mime_types": [
+            "application/vnd.ms-excel"
+          ]
+        },
+        {
+          "ext": "ods",
+          "extensions": [
+            ".ods"
+          ],
+          "name": "OpenDocument Spreadsheet",
+          "subcategory": "Spreadsheet",
+          "mime": "application/vnd.oasis.opendocument.spreadsheet",
+          "mime_types": [
+            "application/vnd.oasis.opendocument.spreadsheet"
+          ]
+        },
+        {
+          "ext": "csv",
+          "extensions": [
+            ".csv"
+          ],
+          "name": "Comma-Separated Values",
+          "subcategory": "Spreadsheet",
+          "mime": "text/csv",
+          "mime_types": [
+            "text/csv",
+            "application/csv"
+          ]
+        },
+        {
+          "ext": "tsv",
+          "extensions": [
+            ".tsv"
+          ],
+          "name": "Tab-Separated Values",
+          "subcategory": "Spreadsheet",
+          "mime": "text/tab-separated-values",
+          "mime_types": [
+            "text/tab-separated-values"
+          ]
+        },
+        {
+          "ext": "numbers",
+          "extensions": [
+            ".numbers"
+          ],
+          "name": "Apple Numbers",
+          "subcategory": "Spreadsheet",
+          "mime": "application/vnd.apple.numbers",
+          "mime_types": [
+            "application/vnd.apple.numbers",
+            "application/x-iwork-numbers-sffnumbers"
+          ]
+        },
+        {
+          "ext": "json",
+          "extensions": [
+            ".json"
+          ],
+          "name": "JavaScript Object Notation",
+          "subcategory": "Data & Konfigurasi",
+          "mime": "application/json",
+          "mime_types": [
+            "application/json",
+            "text/json"
+          ]
+        },
+        {
+          "ext": "yaml",
+          "extensions": [
+            ".yaml",
+            ".yml"
+          ],
+          "name": "YAML Ain't Markup Language",
+          "subcategory": "Data & Konfigurasi",
+          "mime": "application/yaml",
+          "mime_types": [
+            "application/yaml",
+            "text/yaml",
+            "application/x-yaml"
+          ]
+        },
+        {
+          "ext": "sql",
+          "extensions": [
+            ".sql"
+          ],
+          "name": "Structured Query Language",
+          "subcategory": "Data & Konfigurasi",
+          "mime": "application/sql",
+          "mime_types": [
+            "application/sql",
+            "text/x-sql"
+          ]
+        },
+        {
+          "ext": "toml",
+          "extensions": [
+            ".toml"
+          ],
+          "name": "Tom's Obvious, Minimal Language",
+          "subcategory": "Data & Konfigurasi",
+          "mime": "application/toml",
+          "mime_types": [
+            "application/toml",
+            "text/x-toml"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "presentation",
+      "label": "Presentasi (Presentation)",
+      "recommended_engine": [
+        "LibreOffice"
+      ],
+      "formats": [
+        {
+          "ext": "pptx",
+          "extensions": [
+            ".pptx"
+          ],
+          "name": "Microsoft PowerPoint (OpenXML)",
+          "subcategory": "Presentasi",
+          "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "mime_types": [
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+          ]
+        },
+        {
+          "ext": "ppt",
+          "extensions": [
+            ".ppt"
+          ],
+          "name": "Microsoft PowerPoint (Legacy)",
+          "subcategory": "Presentasi",
+          "mime": "application/vnd.ms-powerpoint",
+          "mime_types": [
+            "application/vnd.ms-powerpoint"
+          ]
+        },
+        {
+          "ext": "odp",
+          "extensions": [
+            ".odp"
+          ],
+          "name": "OpenDocument Presentation",
+          "subcategory": "Presentasi",
+          "mime": "application/vnd.oasis.opendocument.presentation",
+          "mime_types": [
+            "application/vnd.oasis.opendocument.presentation"
+          ]
+        },
+        {
+          "ext": "key",
+          "extensions": [
+            ".key"
+          ],
+          "name": "Apple Keynote",
+          "subcategory": "Presentasi",
+          "mime": "application/vnd.apple.keynote",
+          "mime_types": [
+            "application/vnd.apple.keynote",
+            "application/x-iwork-keynote-sffkey"
+          ]
+        },
+        {
+          "ext": "ppsx",
+          "extensions": [
+            ".ppsx"
+          ],
+          "name": "PowerPoint Slide Show",
+          "subcategory": "Presentasi",
+          "mime": "application/vnd.openxmlformats-officedocument.presentationml.slideshow",
+          "mime_types": [
+            "application/vnd.openxmlformats-officedocument.presentationml.slideshow"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "audio",
+      "label": "Audio",
+      "recommended_engine": [
+        "FFmpeg"
+      ],
+      "formats": [
+        {
+          "ext": "mp3",
+          "extensions": [
+            ".mp3"
+          ],
+          "name": "MPEG Audio Layer III",
+          "subcategory": "Lossy",
+          "mime": "audio/mpeg",
+          "mime_types": [
+            "audio/mpeg",
+            "audio/mp3"
+          ]
+        },
+        {
+          "ext": "aac",
+          "extensions": [
+            ".aac"
+          ],
+          "name": "Advanced Audio Coding",
+          "subcategory": "Lossy",
+          "mime": "audio/aac",
+          "mime_types": [
+            "audio/aac",
+            "audio/x-aac"
+          ]
+        },
+        {
+          "ext": "ogg",
+          "extensions": [
+            ".ogg"
+          ],
+          "name": "Ogg Vorbis",
+          "subcategory": "Lossy",
+          "mime": "audio/ogg",
+          "mime_types": [
+            "audio/ogg",
+            "application/ogg"
+          ]
+        },
+        {
+          "ext": "wma",
+          "extensions": [
+            ".wma"
+          ],
+          "name": "Windows Media Audio",
+          "subcategory": "Lossy",
+          "mime": "audio/x-ms-wma",
+          "mime_types": [
+            "audio/x-ms-wma"
+          ]
+        },
+        {
+          "ext": "m4a",
+          "extensions": [
+            ".m4a"
+          ],
+          "name": "MPEG-4 Audio",
+          "subcategory": "Lossy",
+          "mime": "audio/mp4",
+          "mime_types": [
+            "audio/mp4",
+            "audio/x-m4a"
+          ]
+        },
+        {
+          "ext": "opus",
+          "extensions": [
+            ".opus"
+          ],
+          "name": "Opus Audio",
+          "subcategory": "Lossy",
+          "mime": "audio/opus",
+          "mime_types": [
+            "audio/opus"
+          ]
+        },
+        {
+          "ext": "amr",
+          "extensions": [
+            ".amr"
+          ],
+          "name": "Adaptive Multi-Rate",
+          "subcategory": "Lossy",
+          "mime": "audio/amr",
+          "mime_types": [
+            "audio/amr"
+          ]
+        },
+        {
+          "ext": "wav",
+          "extensions": [
+            ".wav"
+          ],
+          "name": "Waveform Audio File",
+          "subcategory": "Lossless",
+          "mime": "audio/wav",
+          "mime_types": [
+            "audio/wav",
+            "audio/x-wav",
+            "audio/vnd.wave"
+          ]
+        },
+        {
+          "ext": "flac",
+          "extensions": [
+            ".flac"
+          ],
+          "name": "Free Lossless Audio Codec",
+          "subcategory": "Lossless",
+          "mime": "audio/flac",
+          "mime_types": [
+            "audio/flac",
+            "audio/x-flac"
+          ]
+        },
+        {
+          "ext": "alac",
+          "extensions": [
+            ".alac"
+          ],
+          "name": "Apple Lossless Audio Codec",
+          "subcategory": "Lossless",
+          "mime": "audio/mp4",
+          "mime_types": [
+            "audio/mp4",
+            "audio/x-alac"
+          ]
+        },
+        {
+          "ext": "aiff",
+          "extensions": [
+            ".aiff",
+            ".aif"
+          ],
+          "name": "Audio Interchange File Format",
+          "subcategory": "Lossless",
+          "mime": "audio/aiff",
+          "mime_types": [
+            "audio/aiff",
+            "audio/x-aiff"
+          ]
+        },
+        {
+          "ext": "pcm",
+          "extensions": [
+            ".pcm"
+          ],
+          "name": "Pulse-Code Modulation",
+          "subcategory": "Lossless",
+          "mime": "audio/L16",
+          "mime_types": [
+            "audio/L16",
+            "audio/x-pcm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "Video",
+      "recommended_engine": [
+        "FFmpeg"
+      ],
+      "formats": [
+        {
+          "ext": "mp4",
+          "extensions": [
+            ".mp4"
+          ],
+          "name": "MPEG-4 Video",
+          "subcategory": "Umum",
+          "mime": "video/mp4",
+          "mime_types": [
+            "video/mp4"
+          ]
+        },
+        {
+          "ext": "mkv",
+          "extensions": [
+            ".mkv"
+          ],
+          "name": "Matroska Video",
+          "subcategory": "Umum",
+          "mime": "video/x-matroska",
+          "mime_types": [
+            "video/x-matroska"
+          ]
+        },
+        {
+          "ext": "mov",
+          "extensions": [
+            ".mov"
+          ],
+          "name": "Apple QuickTime Movie",
+          "subcategory": "Umum",
+          "mime": "video/quicktime",
+          "mime_types": [
+            "video/quicktime"
+          ]
+        },
+        {
+          "ext": "avi",
+          "extensions": [
+            ".avi"
+          ],
+          "name": "Audio Video Interleave",
+          "subcategory": "Umum",
+          "mime": "video/x-msvideo",
+          "mime_types": [
+            "video/x-msvideo",
+            "video/avi"
+          ]
+        },
+        {
+          "ext": "webm",
+          "extensions": [
+            ".webm"
+          ],
+          "name": "WebM Video",
+          "subcategory": "Umum",
+          "mime": "video/webm",
+          "mime_types": [
+            "video/webm"
+          ]
+        },
+        {
+          "ext": "wmv",
+          "extensions": [
+            ".wmv"
+          ],
+          "name": "Windows Media Video",
+          "subcategory": "Umum",
+          "mime": "video/x-ms-wmv",
+          "mime_types": [
+            "video/x-ms-wmv"
+          ]
+        },
+        {
+          "ext": "flv",
+          "extensions": [
+            ".flv"
+          ],
+          "name": "Flash Video",
+          "subcategory": "Umum",
+          "mime": "video/x-flv",
+          "mime_types": [
+            "video/x-flv"
+          ]
+        },
+        {
+          "ext": "m4v",
+          "extensions": [
+            ".m4v"
+          ],
+          "name": "iTunes Video",
+          "subcategory": "Umum",
+          "mime": "video/x-m4v",
+          "mime_types": [
+            "video/x-m4v",
+            "video/mp4"
+          ]
+        },
+        {
+          "ext": "3gp",
+          "extensions": [
+            ".3gp"
+          ],
+          "name": "3GPP Multimedia",
+          "subcategory": "Mobile & Siaran",
+          "mime": "video/3gpp",
+          "mime_types": [
+            "video/3gpp"
+          ]
+        },
+        {
+          "ext": "mpeg",
+          "extensions": [
+            ".mpeg",
+            ".mpg"
+          ],
+          "name": "MPEG Video",
+          "subcategory": "Mobile & Siaran",
+          "mime": "video/mpeg",
+          "mime_types": [
+            "video/mpeg"
+          ]
+        },
+        {
+          "ext": "ts",
+          "extensions": [
+            ".ts"
+          ],
+          "name": "MPEG Transport Stream",
+          "subcategory": "Mobile & Siaran",
+          "mime": "video/mp2t",
+          "mime_types": [
+            "video/mp2t"
+          ]
+        },
+        {
+          "ext": "vob",
+          "extensions": [
+            ".vob"
+          ],
+          "name": "DVD Video Object",
+          "subcategory": "Mobile & Siaran",
+          "mime": "video/x-ms-vob",
+          "mime_types": [
+            "video/x-ms-vob",
+            "video/mpeg"
+          ]
+        },
+        {
+          "ext": "ogv",
+          "extensions": [
+            ".ogv"
+          ],
+          "name": "Ogg Video",
+          "subcategory": "Mobile & Siaran",
+          "mime": "video/ogg",
+          "mime_types": [
+            "video/ogg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archive",
+      "label": "Arsip & Kompresi (Archive)",
+      "recommended_engine": [
+        "7-Zip",
+        "tar",
+        "libarchive"
+      ],
+      "formats": [
+        {
+          "ext": "zip",
+          "extensions": [
+            ".zip"
+          ],
+          "name": "ZIP Archive",
+          "subcategory": "Arsip",
+          "mime": "application/zip",
+          "mime_types": [
+            "application/zip",
+            "application/x-zip-compressed"
+          ]
+        },
+        {
+          "ext": "rar",
+          "extensions": [
+            ".rar"
+          ],
+          "name": "RAR Archive",
+          "subcategory": "Arsip",
+          "mime": "application/vnd.rar",
+          "mime_types": [
+            "application/vnd.rar",
+            "application/x-rar-compressed"
+          ]
+        },
+        {
+          "ext": "7z",
+          "extensions": [
+            ".7z"
+          ],
+          "name": "7-Zip Archive",
+          "subcategory": "Arsip",
+          "mime": "application/x-7z-compressed",
+          "mime_types": [
+            "application/x-7z-compressed"
+          ]
+        },
+        {
+          "ext": "tar",
+          "extensions": [
+            ".tar"
+          ],
+          "name": "Tape Archive",
+          "subcategory": "Arsip",
+          "mime": "application/x-tar",
+          "mime_types": [
+            "application/x-tar"
+          ]
+        },
+        {
+          "ext": "gz",
+          "extensions": [
+            ".gz",
+            ".tar.gz",
+            ".tgz"
+          ],
+          "name": "Gzip Compressed Archive",
+          "subcategory": "Arsip",
+          "mime": "application/gzip",
+          "mime_types": [
+            "application/gzip",
+            "application/x-gzip"
+          ]
+        },
+        {
+          "ext": "bz2",
+          "extensions": [
+            ".bz2",
+            ".tar.bz2"
+          ],
+          "name": "Bzip2 Compressed Archive",
+          "subcategory": "Arsip",
+          "mime": "application/x-bzip2",
+          "mime_types": [
+            "application/x-bzip2"
+          ]
+        },
+        {
+          "ext": "xz",
+          "extensions": [
+            ".xz",
+            ".tar.xz"
+          ],
+          "name": "XZ Compressed Archive",
+          "subcategory": "Arsip",
+          "mime": "application/x-xz",
+          "mime_types": [
+            "application/x-xz"
+          ]
+        },
+        {
+          "ext": "iso",
+          "extensions": [
+            ".iso"
+          ],
+          "name": "ISO Disc Image",
+          "subcategory": "Disk Image",
+          "mime": "application/x-iso9660-image",
+          "mime_types": [
+            "application/x-iso9660-image",
+            "application/octet-stream"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ebook",
+      "label": "E-Book",
+      "recommended_engine": [
+        "Calibre (ebook-convert)"
+      ],
+      "formats": [
+        {
+          "ext": "epub",
+          "extensions": [
+            ".epub"
+          ],
+          "name": "Electronic Publication",
+          "subcategory": "E-Book",
+          "mime": "application/epub+zip",
+          "mime_types": [
+            "application/epub+zip"
+          ]
+        },
+        {
+          "ext": "mobi",
+          "extensions": [
+            ".mobi"
+          ],
+          "name": "Mobipocket E-Book",
+          "subcategory": "E-Book",
+          "mime": "application/x-mobipocket-ebook",
+          "mime_types": [
+            "application/x-mobipocket-ebook"
+          ]
+        },
+        {
+          "ext": "azw3",
+          "extensions": [
+            ".azw3"
+          ],
+          "name": "Amazon Kindle Format 8",
+          "subcategory": "E-Book",
+          "mime": "application/vnd.amazon.ebook",
+          "mime_types": [
+            "application/vnd.amazon.ebook",
+            "application/x-mobi8-ebook"
+          ]
+        },
+        {
+          "ext": "fb2",
+          "extensions": [
+            ".fb2"
+          ],
+          "name": "FictionBook",
+          "subcategory": "E-Book",
+          "mime": "application/x-fictionbook+xml",
+          "mime_types": [
+            "application/x-fictionbook+xml"
+          ]
+        },
+        {
+          "ext": "lit",
+          "extensions": [
+            ".lit"
+          ],
+          "name": "Microsoft Reader E-Book",
+          "subcategory": "E-Book",
+          "mime": "application/x-ms-reader",
+          "mime_types": [
+            "application/x-ms-reader"
+          ]
+        },
+        {
+          "ext": "cbr",
+          "extensions": [
+            ".cbr"
+          ],
+          "name": "Comic Book RAR Archive",
+          "subcategory": "Komik",
+          "mime": "application/vnd.comicbook-rar",
+          "mime_types": [
+            "application/vnd.comicbook-rar",
+            "application/x-cbr"
+          ]
+        },
+        {
+          "ext": "cbz",
+          "extensions": [
+            ".cbz"
+          ],
+          "name": "Comic Book ZIP Archive",
+          "subcategory": "Komik",
+          "mime": "application/vnd.comicbook+zip",
+          "mime_types": [
+            "application/vnd.comicbook+zip",
+            "application/x-cbz"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "font",
+      "label": "Font",
+      "recommended_engine": [
+        "FontForge",
+        "woff2"
+      ],
+      "formats": [
+        {
+          "ext": "ttf",
+          "extensions": [
+            ".ttf"
+          ],
+          "name": "TrueType Font",
+          "subcategory": "Font",
+          "mime": "font/ttf",
+          "mime_types": [
+            "font/ttf",
+            "application/x-font-ttf"
+          ]
+        },
+        {
+          "ext": "otf",
+          "extensions": [
+            ".otf"
+          ],
+          "name": "OpenType Font",
+          "subcategory": "Font",
+          "mime": "font/otf",
+          "mime_types": [
+            "font/otf",
+            "application/x-font-opentype"
+          ]
+        },
+        {
+          "ext": "woff",
+          "extensions": [
+            ".woff"
+          ],
+          "name": "Web Open Font Format",
+          "subcategory": "Font",
+          "mime": "font/woff",
+          "mime_types": [
+            "font/woff",
+            "application/font-woff"
+          ]
+        },
+        {
+          "ext": "woff2",
+          "extensions": [
+            ".woff2"
+          ],
+          "name": "Web Open Font Format 2",
+          "subcategory": "Font",
+          "mime": "font/woff2",
+          "mime_types": [
+            "font/woff2"
+          ]
+        },
+        {
+          "ext": "eot",
+          "extensions": [
+            ".eot"
+          ],
+          "name": "Embedded OpenType",
+          "subcategory": "Font",
+          "mime": "application/vnd.ms-fontobject",
+          "mime_types": [
+            "application/vnd.ms-fontobject"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3d_cad",
+      "label": "3D & CAD",
+      "recommended_engine": [
+        "Assimp",
+        "Blender (CLI)",
+        "LibreCAD"
+      ],
+      "formats": [
+        {
+          "ext": "obj",
+          "extensions": [
+            ".obj"
+          ],
+          "name": "Wavefront 3D Object",
+          "subcategory": "3D Model",
+          "mime": "model/obj",
+          "mime_types": [
+            "model/obj",
+            "text/plain"
+          ]
+        },
+        {
+          "ext": "fbx",
+          "extensions": [
+            ".fbx"
+          ],
+          "name": "Autodesk Filmbox",
+          "subcategory": "3D Model",
+          "mime": "application/octet-stream",
+          "mime_types": [
+            "application/octet-stream",
+            "model/vnd.fbx"
+          ]
+        },
+        {
+          "ext": "stl",
+          "extensions": [
+            ".stl"
+          ],
+          "name": "Stereolithography",
+          "subcategory": "3D Model",
+          "mime": "model/stl",
+          "mime_types": [
+            "model/stl",
+            "application/sla"
+          ]
+        },
+        {
+          "ext": "glb",
+          "extensions": [
+            ".glb"
+          ],
+          "name": "GL Transmission Format Binary",
+          "subcategory": "3D Model",
+          "mime": "model/gltf-binary",
+          "mime_types": [
+            "model/gltf-binary"
+          ]
+        },
+        {
+          "ext": "gltf",
+          "extensions": [
+            ".gltf"
+          ],
+          "name": "GL Transmission Format JSON",
+          "subcategory": "3D Model",
+          "mime": "model/gltf+json",
+          "mime_types": [
+            "model/gltf+json"
+          ]
+        },
+        {
+          "ext": "dae",
+          "extensions": [
+            ".dae"
+          ],
+          "name": "COLLADA Digital Asset Exchange",
+          "subcategory": "3D Model",
+          "mime": "model/vnd.collada+xml",
+          "mime_types": [
+            "model/vnd.collada+xml"
+          ]
+        },
+        {
+          "ext": "dwg",
+          "extensions": [
+            ".dwg"
+          ],
+          "name": "AutoCAD Drawing",
+          "subcategory": "CAD",
+          "mime": "image/vnd.dwg",
+          "mime_types": [
+            "image/vnd.dwg",
+            "application/acad"
+          ]
+        },
+        {
+          "ext": "dxf",
+          "extensions": [
+            ".dxf"
+          ],
+          "name": "Drawing Exchange Format",
+          "subcategory": "CAD",
+          "mime": "image/vnd.dxf",
+          "mime_types": [
+            "image/vnd.dxf",
+            "application/dxf"
+          ]
+        }
+      ]
+    }
+  ]
+}

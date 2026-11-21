@@ -78,21 +78,33 @@ export function FileDropzone({ onFilesSelected }: FileDropzoneProps) {
           </div>
 
           {/* Spec Capability Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 max-w-[680px]">
             <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              MP4 / MOV
+              PNG / JPG / WEBP / AVIF / SVG / PSD
             </span>
             <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              MP3 / WAV
+              MP4 / MKV / MOV / WEBM
             </span>
             <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              PNG / WEBP
+              MP3 / WAV / FLAC / AAC / OGG
             </span>
             <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              PDF / DOCX
+              PDF / DOCX / ODT / RTF / TXT
             </span>
             <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              ZIP / 7Z
+              XLSX / CSV / JSON / YAML / TOML
+            </span>
+            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
+              EPUB / MOBI / AZW3
+            </span>
+            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
+              TTF / OTF / WOFF2
+            </span>
+            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
+              OBJ / STL / GLB / FBX
+            </span>
+            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
+              ZIP / 7Z / TAR.GZ
             </span>
           </div>
         </div>

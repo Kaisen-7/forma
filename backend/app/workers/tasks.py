@@ -140,7 +140,7 @@ def convert_file_task(
                 options=options,
                 progress_callback=updater,
             )
-        elif category == "doc":
+        elif category in ("doc", "document", "presentation"):
             from app.services.converter.doc_engine import doc_engine
             doc_engine.convert(
                 input_file=input_file,
@@ -150,9 +150,56 @@ def convert_file_task(
                 options=options,
                 progress_callback=updater,
             )
+        elif category == "spreadsheet_data":
+            if src_ext in ("json", "yaml", "yml", "toml", "csv") and target_ext in ("json", "yaml", "yml", "toml", "csv", "txt"):
+                from app.services.converter.data_engine import data_engine
+                data_engine.convert(
+                    input_file=input_file,
+                    output_file=output_file,
+                    target_format=target_ext,
+                    options=options,
+                    progress_callback=updater,
+                )
+            else:
+                from app.services.converter.doc_engine import doc_engine
+                doc_engine.convert(
+                    input_file=input_file,
+                    output_file=output_file,
+                    target_format=target_ext,
+                    job_id=job_id,
+                    options=options,
+                    progress_callback=updater,
+                )
         elif category == "archive":
             from app.services.converter.archive_engine import archive_engine
             archive_engine.convert(
+                input_file=input_file,
+                output_file=output_file,
+                target_format=target_ext,
+                options=options,
+                progress_callback=updater,
+            )
+        elif category == "font":
+            from app.services.converter.font_engine import font_engine
+            font_engine.convert(
+                input_file=input_file,
+                output_file=output_file,
+                target_format=target_ext,
+                options=options,
+                progress_callback=updater,
+            )
+        elif category == "ebook":
+            from app.services.converter.ebook_engine import ebook_engine
+            ebook_engine.convert(
+                input_file=input_file,
+                output_file=output_file,
+                target_format=target_ext,
+                options=options,
+                progress_callback=updater,
+            )
+        elif category == "3d_cad":
+            from app.services.converter.cad_engine import cad_engine
+            cad_engine.convert(
                 input_file=input_file,
                 output_file=output_file,
                 target_format=target_ext,

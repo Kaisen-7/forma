@@ -84,11 +84,16 @@ export function ConversionQueueList({
               <option value="" disabled>
                 Convert all to...
               </option>
-              <option value="pdf">All to PDF</option>
-              <option value="webp">All to WEBP</option>
-              <option value="mp4">All to MP4</option>
-              <option value="mp3">All to MP3</option>
-              <option value="zip">All to ZIP</option>
+              <option value="pdf">All to PDF (Documents & Images)</option>
+              <option value="webp">All to WEBP (Images)</option>
+              <option value="mp4">All to MP4 (Videos)</option>
+              <option value="mp3">All to MP3 (Audio)</option>
+              <option value="xlsx">All to XLSX (Spreadsheets)</option>
+              <option value="json">All to JSON (Structured Data)</option>
+              <option value="zip">All to ZIP (Archives)</option>
+              <option value="woff2">All to WOFF2 (Fonts)</option>
+              <option value="epub">All to EPUB (E-Books)</option>
+              <option value="obj">All to OBJ (3D Models)</option>
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-text-secondary absolute right-1.5 pointer-events-none" />
           </div>
