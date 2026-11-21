@@ -1,0 +1,55 @@
+export type MediaType = "video" | "audio" | "photo";
+
+export interface ProbeData {
+  platform: string;
+  media_type: MediaType;
+  title: string;
+  uploader: string;
+  duration_seconds?: number | null;
+  thumbnail_url?: string | null;
+  available_qualities: string[];
+  item_count: number;
+}
+
+export interface JobResult {
+  filename: string;
+  size_bytes: number;
+  download_url: string;
+  expires_at?: string | null;
+}
+
+export type JobStatus = "queued" | "processing" | "completed" | "failed";
+
+export interface JobResponse {
+  job_id: string;
+  status: JobStatus;
+  progress: number;
+  message?: string | null;
+  result?: JobResult | null;
+  error?: string | null;
+}
+
+export type ItemConversionStatus =
+  | "pending"
+  | "uploading"
+  | "queued"
+  | "processing"
+  | "completed"
+  | "failed";
+
+export interface ConversionQueueItem {
+  id: string;
+  file: File;
+  originalName: string;
+  sizeBytes: number;
+  sourceExt: string;
+  targetFormat: string;
+  availableTargets: string[];
+  jobId?: string;
+  status: ItemConversionStatus;
+  progress: number;
+  statusText: string;
+  downloadUrl?: string;
+  error?: string;
+  addedAt: string;
+}

@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #F6F6F3;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #EFEFEA;
+  --bg-surface-container: #EEEEEB;
+  --border-hairline: #E2E2DD;
+  --text-primary: #121211;
+  --text-secondary: #6B6B66;
+  --accent-primary: #E84C1E;
+  --status-success: #16A34A;
+  --status-blue: #2563EB;
+  --dot-color: #E2E2DD;
+}
+
+.dark {
+  --bg-canvas: #0D0D0E;
+  --bg-surface: #161618;
+  --bg-surface-subtle: #1C1C20;
+  --bg-surface-container: #242428;
+  --border-hairline: #262629;
+  --text-primary: #F4F4F2;
+  --text-secondary: #8A8A8E;
+  --accent-primary: #FF5526;
+  --status-success: #34D399;
+  --status-blue: #38BDF8;
+  --dot-color: #262629;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: var(--accent-primary);
+    color: #ffffff;
+  }
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+  background-size: 16px 16px;
+}

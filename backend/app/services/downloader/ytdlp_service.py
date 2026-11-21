@@ -1,0 +1,217 @@
+import logging
+import os
+import re
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
+import yt_dlp
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+class YtDlpService:
+    """
+    Wrapper for yt-dlp to inspect and download video and audio media safely.
+    """
+
+    def __init__(self):
+        self.proxy = settings.YTDLP_PROXY_URL
+        self.cookies_file = settings.YTDLP_COOKIES_FILE
+
+    def _get_base_opts(self) -> Dict[str, Any]:
+        opts: Dict[str, Any] = {
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": False,
+            "nocheckcertificate": False,
+            "geo_bypass": True,
+            "socket_timeout": 20,
+        }
+        if self.proxy:
+            opts["proxy"] = self.proxy
+        if self.cookies_file and os.path.exists(self.cookies_file):
+            opts["cookiefile"] = self.cookies_file
+        return opts
+
+    def probe_url(self, url: str) -> Dict[str, Any]:
+        """
+        Probe URL metadata without downloading the full payload.
+        """
+        opts = self._get_base_opts()
+        opts["skip_download"] = True
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            try:
+                info = ydl.extract_info(url, download=False)
+            except Exception as e:
+                logger.error(f"yt-dlp probe failed for URL {url}: {e}")
+                raise ValueError(f"Could not extract media info: {str(e)}")
+
+        if not info:
+            raise ValueError("No metadata returned by extractor.")
+
+        # In case of playlist/entries, take the first entry or primary item
+        if "entries" in info and info["entries"]:
+            first_entry = next((e for e in info["entries"] if e), None)
+            if first_entry:
+                item_count = len(list(info["entries"]))
+                info = first_entry
+                info["item_count"] = item_count
+            else:
+                info["item_count"] = 1
+        else:
+            info["item_count"] = 1
+
+        title = info.get("title", "Unknown Title")
+        uploader = (
+            info.get("uploader")
+            or info.get("channel")
+            or info.get("creator")
+            or info.get("artist")
+            or "Unknown Creator"
+        )
+        duration = info.get("duration")
+        thumbnail = info.get("thumbnail")
+        extractor = info.get("extractor", "").lower()
+        extractor_key = info.get("extractor_key", "").lower()
+        platform = extractor_key or extractor or "web"
+
+        # Determine media type and available qualities
+        formats = info.get("formats", [])
+        qualities: List[str] = []
+
+        has_video = any(f.get("vcodec") != "none" for f in formats) if formats else True
+        media_type = "video" if has_video else "audio"
+
+        heights = set()
+        for f in formats:
+            h = f.get("height")
+            if h and isinstance(h, int) and h >= 144:
+                heights.add(h)
+
+        if heights:
+            for h in sorted(heights, reverse=True):
+                if h >= 2160:
+                    qualities.append("4K (2160p)")
+                elif h >= 1440:
+                    qualities.append("1440p QHD")
+                elif h >= 1080:
+                    qualities.append("1080p FHD")
+                elif h >= 720:
+                    qualities.append("720p HD")
+                elif h >= 480:
+                    qualities.append("480p")
+                elif h >= 360:
+                    qualities.append("360p")
+        else:
+            qualities = ["Best Available", "1080p", "720p", "audio_only"]
+
+        # Deduplicate preserving order
+        dedup_qualities = list(dict.fromkeys(qualities))
+
+        return {
+            "platform": platform,
+            "media_type": media_type,
+            "title": title,
+            "uploader": uploader,
+            "duration_seconds": int(duration) if duration else None,
+            "thumbnail_url": thumbnail,
+            "available_qualities": dedup_qualities,
+            "item_count": info.get("item_count", 1),
+        }
+
+    def download_media(
+        self,
+        url: str,
+        output_dir: Path,
+        mode: str = "video_mp4",
+        quality: str = "1080p",
+        audio_bitrate: str = "320k",
+        progress_callback: Optional[Callable[[int, str], None]] = None,
+    ) -> Path:
+        """
+        Download media with progress tracking and safe format conversion.
+        """
+        output_template = str(output_dir / "result_%(title).50s.%(ext)s")
+        opts = self._get_base_opts()
+        opts["outtmpl"] = output_template
+
+        def ydl_hook(d: Dict[str, Any]):
+            status = d.get("status")
+            if status == "downloading":
+                total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
+                downloaded = d.get("downloaded_bytes", 0)
+                if total > 0:
+                    pct = int(min(99, (downloaded / total) * 100))
+                else:
+                    # Parse percent str fallback
+                    p_str = d.get("_percent_str", "0%").strip("%")
+                    try:
+                        pct = int(float(p_str))
+                    except ValueError:
+                        pct = 50
+
+                speed = d.get("_speed_str", "")
+                eta = d.get("_eta_str", "")
+                msg = f"Downloading: {pct}%"
+                if speed:
+                    msg += f" • {speed}"
+                if eta:
+                    msg += f" • ETA {eta}"
+
+                if progress_callback:
+                    progress_callback(pct, msg)
+
+            elif status == "finished":
+                if progress_callback:
+                    progress_callback(95, "Processing & remuxing stream...")
+
+        opts["progress_hooks"] = [ydl_hook]
+
+        # Extract numeric height from quality parameter (e.g. '1080p' -> 1080)
+        target_height = 1080
+        match = re.search(r"\d+", quality or "")
+        if match:
+            target_height = int(match.group())
+
+        if mode == "audio_mp3":
+            opts["format"] = "bestaudio/best"
+            opts["postprocessors"] = [
+                {
+                    "key": "FFmpegExtractAudio",
+                    "preferredcodec": "mp3",
+                    "preferredquality": audio_bitrate.replace("k", ""),
+                }
+            ]
+        else:
+            # Video MP4 (H.264 + AAC compatibility)
+            opts["format"] = (
+                f"bestvideo[height<={target_height}][ext=mp4]+bestaudio[ext=m4a]/"
+                f"bestvideo[height<={target_height}]+bestaudio/best[height<={target_height}]/best"
+            )
+            opts["merge_output_format"] = "mp4"
+            opts["postprocessors"] = [
+                {
+                    "key": "FFmpegVideoRemuxer",
+                    "preferedformat": "mp4",
+                }
+            ]
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            ydl.download([url])
+
+        # Find output file
+        candidates = [
+            f for f in output_dir.iterdir()
+            if f.is_file() and not f.name.endswith(".part") and not f.name.endswith(".ytdl")
+        ]
+        if not candidates:
+            raise FileNotFoundError("Downloader completed but output file was not found.")
+
+        # Return latest modified file
+        candidates.sort(key=lambda x: x.stat().st_mtime, reverse=True)
+        return candidates[0]
+
+
+ytdlp_service = YtDlpService()
