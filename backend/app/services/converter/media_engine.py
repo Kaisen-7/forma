@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from app.services.downloader.ytdlp_service import get_ffmpeg_binary
+
 logger = logging.getLogger(__name__)
 
 
@@ -15,7 +17,7 @@ class MediaEngine:
     """
 
     def __init__(self):
-        self.ffmpeg_path = shutil.which("ffmpeg")
+        self.ffmpeg_path = get_ffmpeg_binary()
         self.ffprobe_path = shutil.which("ffprobe")
 
     def _get_duration_seconds(self, input_file: Path) -> Optional[float]:
@@ -59,7 +61,7 @@ class MediaEngine:
         duration = self._get_duration_seconds(input_file) or 0.0
 
         target_ext = target_format.lower().lstrip(".")
-        cmd = [self.ffmpeg_path, "-y", "-i", str(input_file)]
+        cmd = [self.ffmpeg_path, "-y", "-threads", "0", "-i", str(input_file)]
 
         # Determine codec flags based on target extension
         if target_ext == "mp4":

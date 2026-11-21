@@ -1,3 +1,4 @@
+import mimetypes
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, status
 from fastapi.responses import FileResponse
@@ -58,10 +59,18 @@ async def download_job_result(job_id: str):
     if clean_name.startswith("result_"):
         clean_name = clean_name[len("result_"):]
 
+    mime_type, _ = mimetypes.guess_type(clean_name)
+    if not mime_type:
+        mime_type = "application/octet-stream"
+
     return FileResponse(
         path=file_path,
         filename=clean_name,
-        media_type="application/octet-stream",
+        media_type=mime_type,
+        headers={
+            "Accept-Ranges": "bytes",
+            "Cache-Control": "no-cache",
+        },
     )
 
 

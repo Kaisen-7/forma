@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, FileImage, Headphones, Loader2, Play, QrCode, X } from "lucide-react";
+import { CheckCircle2, Download, FileImage, Headphones, Loader2, Play, QrCode, X } from "lucide-react";
 import QRCode from "qrcode";
 import { formatDuration } from "@/lib/formats";
-import { ProbeData } from "@/types";
+import { CompletedJobInfo, ProbeData } from "@/types";
 
 interface MediaPreviewCardProps {
   data: ProbeData;
@@ -14,6 +14,7 @@ interface MediaPreviewCardProps {
   downloadProgress: number;
   downloadStatusMessage?: string;
   statusMessage?: string;
+  completedJob?: CompletedJobInfo | null;
 }
 
 export function MediaPreviewCard({
@@ -24,6 +25,7 @@ export function MediaPreviewCard({
   downloadProgress,
   downloadStatusMessage,
   statusMessage,
+  completedJob,
 }: MediaPreviewCardProps) {
   const activeMessage = downloadStatusMessage || statusMessage || "";
   const [showQrModal, setShowQrModal] = useState(false);
@@ -207,6 +209,24 @@ export function MediaPreviewCard({
               style={{ width: `${downloadProgress}%` }}
             />
           </div>
+        </div>
+      )}
+
+      {/* Completed State Button */}
+      {!isDownloading && completedJob && (
+        <div className="mt-4 pt-3 border-t border-border-hairline flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">{completedJob.filename}</span>
+          </div>
+          <a
+            href={completedJob.downloadUrl}
+            download={completedJob.filename}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Save File</span>
+          </a>
         </div>
       )}
 

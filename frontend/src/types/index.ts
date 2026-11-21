@@ -56,6 +56,14 @@ export interface JobResult {
   expires_at?: string | null;
 }
 
+export interface CompletedJobInfo {
+  jobId: string;
+  filename: string;
+  sizeBytes?: number;
+  downloadUrl: string;
+  targetUrl?: string;
+}
+
 export type JobStatus = "queued" | "processing" | "completed" | "failed";
 
 export interface JobResponse {

@@ -1,8 +1,8 @@
 "use client";
 
-import { Download, Film, Headphones, Loader2, Play, X } from "lucide-react";
+import { CheckCircle2, Download, Film, Headphones, Loader2, Play, X } from "lucide-react";
 import { formatDuration } from "@/lib/formats";
-import { SearchItem } from "@/types";
+import { CompletedJobInfo, SearchItem } from "@/types";
 
 interface SearchResultsTrayProps {
   results: SearchItem[];
@@ -13,6 +13,7 @@ interface SearchResultsTrayProps {
   activeDownloadingUrl?: string | null;
   isDownloading?: boolean;
   downloadProgress?: number;
+  completedJob?: CompletedJobInfo | null;
 }
 
 export function SearchResultsTray({
@@ -24,6 +25,7 @@ export function SearchResultsTray({
   activeDownloadingUrl,
   isDownloading,
   downloadProgress,
+  completedJob,
 }: SearchResultsTrayProps) {
   if (!results || results.length === 0) return null;
 
@@ -53,6 +55,7 @@ export function SearchResultsTray({
       <div className="flex flex-col gap-2">
         {results.map((item) => {
           const isItemActive = isDownloading && activeDownloadingUrl === item.url;
+          const isItemCompleted = completedJob && completedJob.targetUrl === item.url;
 
           return (
             <div
@@ -60,6 +63,8 @@ export function SearchResultsTray({
               className={`p-3 rounded-xl border transition-all flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between group ${
                 isItemActive
                   ? "bg-accent-primary/5 border-signal-orange"
+                  : isItemCompleted
+                  ? "bg-emerald-500/5 border-emerald-500/40"
                   : "bg-surface-subtle/50 border-border-hairline hover:border-text-primary/20 hover:bg-surface-subtle"
               }`}
             >
@@ -113,6 +118,26 @@ export function SearchResultsTray({
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-signal-orange text-signal-orange font-mono text-xs">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     <span>Processing {downloadProgress}%</span>
+                  </div>
+                ) : isItemCompleted ? (
+                  <div className="flex items-center gap-2">
+                    <a
+                      href={completedJob.downloadUrl}
+                      download={completedJob.filename}
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
+                      title="Download completed! Click to save"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>Save File</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onInspect(item.url)}
+                      className="px-2 py-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface text-xs transition-colors"
+                      title="View all format options"
+                    >
+                      Details
+                    </button>
                   </div>
                 ) : (
                   <>

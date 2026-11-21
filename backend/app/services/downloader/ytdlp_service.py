@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+import shutil
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 import yt_dlp
@@ -10,9 +11,34 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
+def get_ffmpeg_binary() -> Optional[str]:
+    """
+    Locate ffmpeg executable from PATH, or fallback to imageio_ffmpeg bundled binary.
+    """
+    sys_ffmpeg = shutil.which("ffmpeg")
+    if sys_ffmpeg:
+        return sys_ffmpeg
+    try:
+        import imageio_ffmpeg
+        exe = imageio_ffmpeg.get_ffmpeg_exe()
+        if exe and os.path.exists(exe):
+            return exe
+    except (ImportError, Exception):
+        pass
+    return None
+
+
+def get_aria2c_binary() -> Optional[str]:
+    """
+    Locate aria2c multi-connection downloader executable from PATH if available.
+    """
+    return shutil.which("aria2c")
+
+
 class YtDlpService:
     """
     Wrapper for yt-dlp to inspect and download video and audio media safely.
+    Includes maximum bandwidth acceleration, parallel chunking, and multi-platform bypasses.
     """
 
     def __init__(self):
@@ -20,14 +46,48 @@ class YtDlpService:
         self.cookies_file = settings.YTDLP_COOKIES_FILE
 
     def _get_base_opts(self) -> Dict[str, Any]:
+        ffmpeg_bin = get_ffmpeg_binary()
         opts: Dict[str, Any] = {
             "quiet": True,
             "no_warnings": True,
             "extract_flat": False,
             "nocheckcertificate": False,
             "geo_bypass": True,
-            "socket_timeout": 20,
+            "socket_timeout": 15,
+            # Network & Speed optimizations:
+            "buffersize": 1024 * 1024,  # 1MB buffer to prevent disk/pipe bottleneck
+            "http_chunk_size": 10485760,  # 10MB chunking bypasses YouTube & CDN bandwidth throttling
+            "concurrent_fragment_downloads": 8,  # Download 8 DASH/HLS segments concurrently
+            "retries": 10,
+            "fragment_retries": 10,
+            "skip_unavailable_fragments": True,
+            # Extractor client speed optimization (Android/iOS clients bypass SABR web throttling)
+            "extractor_args": {
+                "youtube": {
+                    "player_client": ["android", "ios", "mweb", "web"],
+                    "player_skip": ["webpage", "configs"],
+                }
+            },
         }
+
+        if ffmpeg_bin:
+            opts["ffmpeg_location"] = ffmpeg_bin
+
+        # Use aria2c for parallel connections if present
+        aria2c_bin = get_aria2c_binary()
+        if aria2c_bin:
+            opts["external_downloader"] = {"default": "aria2c"}
+            opts["external_downloader_args"] = {
+                "default": [
+                    "-x16",
+                    "-s16",
+                    "-j16",
+                    "-k1M",
+                    "--file-allocation=none",
+                    "--min-split-size=1M",
+                ]
+            }
+
         if self.proxy:
             opts["proxy"] = self.proxy
         if self.cookies_file and os.path.exists(self.cookies_file):
@@ -40,6 +100,9 @@ class YtDlpService:
         """
         opts = self._get_base_opts()
         opts["skip_download"] = True
+        # Keep probe lightweight
+        opts.pop("external_downloader", None)
+        opts.pop("external_downloader_args", None)
 
         with yt_dlp.YoutubeDL(opts) as ydl:
             try:
@@ -175,28 +238,47 @@ class YtDlpService:
         if match:
             target_height = int(match.group())
 
+        ffmpeg_bin = get_ffmpeg_binary()
+
         if mode == "audio_mp3":
-            opts["format"] = "bestaudio/best"
-            opts["postprocessors"] = [
-                {
-                    "key": "FFmpegExtractAudio",
-                    "preferredcodec": "mp3",
-                    "preferredquality": audio_bitrate.replace("k", ""),
+            opts["format"] = "bestaudio[ext=m4a]/bestaudio[ext=mp3]/bestaudio/best"
+            if ffmpeg_bin:
+                opts["postprocessors"] = [
+                    {
+                        "key": "FFmpegExtractAudio",
+                        "preferredcodec": "mp3",
+                        "preferredquality": audio_bitrate.replace("k", ""),
+                    }
+                ]
+                opts["postprocessor_args"] = {
+                    "ffmpeg": ["-threads", "0"],
                 }
-            ]
         else:
             # Video MP4 (H.264 + AAC compatibility)
-            opts["format"] = (
-                f"bestvideo[height<={target_height}][ext=mp4]+bestaudio[ext=m4a]/"
-                f"bestvideo[height<={target_height}]+bestaudio/best[height<={target_height}]/best"
-            )
-            opts["merge_output_format"] = "mp4"
-            opts["postprocessors"] = [
-                {
-                    "key": "FFmpegVideoRemuxer",
-                    "preferedformat": "mp4",
+            if ffmpeg_bin:
+                opts["format"] = (
+                    f"bestvideo[height<={target_height}][ext=mp4]+bestaudio[ext=m4a]/"
+                    f"bestvideo[height<={target_height}]+bestaudio/"
+                    f"best[height<={target_height}][ext=mp4]/"
+                    f"best[height<={target_height}]/best"
+                )
+                opts["merge_output_format"] = "mp4"
+                opts["postprocessors"] = [
+                    {
+                        "key": "FFmpegVideoRemuxer",
+                        "preferedformat": "mp4",
+                    }
+                ]
+                opts["postprocessor_args"] = {
+                    "ffmpeg": ["-threads", "0"],
                 }
-            ]
+            else:
+                # Fallback: single pre-muxed stream if FFmpeg is not found
+                opts["format"] = (
+                    f"best[height<={target_height}][ext=mp4]/"
+                    f"best[height<={target_height}]/"
+                    f"best[ext=mp4]/best"
+                )
 
         with yt_dlp.YoutubeDL(opts) as ydl:
             ydl.download([url])
@@ -221,6 +303,8 @@ class YtDlpService:
         opts = self._get_base_opts()
         opts["extract_flat"] = True
         opts["skip_download"] = True
+        opts.pop("external_downloader", None)
+        opts.pop("external_downloader_args", None)
 
         clean_limit = max(1, min(limit, 25))
         search_query = f"ytsearch{clean_limit}:{query.strip()}"

@@ -8,6 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # Install required system packages
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
+    aria2 \
     libreoffice-core \
     libreoffice-writer \
     libreoffice-calc \
@@ -27,7 +28,7 @@ RUN sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy dom
 RUN useradd -m -u 1000 -s /bin/bash moduluser
 
 # Create storage directory and assign ownership
-RUN mkdir -p /tmp/modul_storage && chown -R moduluser:moduluser /tmp/modul_storage
+RUN mkdir -p /tmp/forma_storage && chown -R moduluser:moduluser /tmp/forma_storage
 
 WORKDIR /app
 

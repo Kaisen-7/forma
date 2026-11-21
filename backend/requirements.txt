@@ -5,6 +5,7 @@ pydantic-settings>=2.5.0
 python-multipart>=0.0.12
 redis>=5.1.0
 celery>=5.4.0
+imageio-ffmpeg>=0.5.0
 yt-dlp>=2024.11.18
 gallery-dl>=1.27.0
 Pillow>=10.4.0

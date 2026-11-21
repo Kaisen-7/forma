@@ -2,13 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Download,
   Search,
+  X,
 } from "lucide-react";
 import { getFileDownloadUrl, getJobStatus, probeMedia, searchYouTube, startDownload } from "@/lib/api";
+import { formatBytes } from "@/lib/formats";
 import { detectPlatform, getAllCategories, getAllPlatforms } from "@/lib/platforms";
-import { ProbeData, SearchItem } from "@/types";
+import { CompletedJobInfo, ProbeData, SearchItem } from "@/types";
 import { FormatConfigStrip } from "./FormatConfigStrip";
 import { MediaPreviewCard } from "./MediaPreviewCard";
 import { SearchResultsTray } from "./SearchResultsTray";
@@ -38,6 +42,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [downloadJobId, setDownloadJobId] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadStatusMessage, setDownloadStatusMessage] = useState("");
+  const [completedJob, setCompletedJob] = useState<CompletedJobInfo | null>(null);
 
   // Catalog Directory state
   const [showCatalog, setShowCatalog] = useState(false);
@@ -106,6 +111,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     setIsDownloading(true);
     setDownloadProgress(5);
     setDownloadStatusMessage("Starting download...");
+    setCompletedJob(null);
 
     try {
       const { job_id } = await startDownload(
@@ -129,7 +135,29 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
             setActiveDownloadingUrl(null);
             if (status.result?.download_url) {
               const fullUrl = getFileDownloadUrl(status.result.download_url);
-              window.open(fullUrl, "_blank");
+              const filename = status.result.filename || "download";
+              const finishedJob: CompletedJobInfo = {
+                jobId: job_id,
+                filename,
+                sizeBytes: status.result.size_bytes,
+                downloadUrl: fullUrl,
+                targetUrl,
+              };
+              setCompletedJob(finishedJob);
+              setDownloadProgress(100);
+              setDownloadStatusMessage("Download complete!");
+
+              // Programmatic anchor click to trigger native download without popup blocker interference
+              try {
+                const link = document.createElement("a");
+                link.href = fullUrl;
+                link.setAttribute("download", filename);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+              } catch {
+                window.open(fullUrl, "_blank");
+              }
             }
           } else if (status.status === "failed") {
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
@@ -210,6 +238,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           activeDownloadingUrl={activeDownloadingUrl}
           isDownloading={isDownloading}
           downloadProgress={downloadProgress}
+          completedJob={completedJob}
         />
       )}
 
@@ -223,6 +252,50 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
         audioBitrate={audioBitrate}
         onAudioBitrateChange={setAudioBitrate}
       />
+
+      {/* Completed Download Notification Banner */}
+      {completedJob && (
+        <div className="w-full bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in duration-200">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-text-primary">
+                  Download Ready
+                </span>
+                {completedJob.sizeBytes ? (
+                  <span className="px-1.5 py-0.2 rounded bg-surface border border-border-hairline text-text-secondary font-mono text-[10px]">
+                    {formatBytes(completedJob.sizeBytes)}
+                  </span>
+                ) : null}
+              </div>
+              <p className="text-xs font-mono text-text-secondary truncate mt-0.5">
+                {completedJob.filename}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={completedJob.downloadUrl}
+              download={completedJob.filename}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Save File</span>
+            </a>
+            <button
+              onClick={() => setCompletedJob(null)}
+              className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+              title="Dismiss"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Error Alert */}
       {probeError && (
@@ -246,6 +319,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           isDownloading={isDownloading}
           downloadProgress={downloadProgress}
           downloadStatusMessage={downloadStatusMessage}
+          completedJob={completedJob}
         />
       )}
 
