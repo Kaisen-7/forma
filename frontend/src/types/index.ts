@@ -9,6 +9,28 @@ export interface ProbeData {
   thumbnail_url?: string | null;
   available_qualities: string[];
   item_count: number;
+  detected_platform_name?: string | null;
+  detected_engine?: string | null;
+  supported_outputs?: string[];
+}
+
+export interface PlatformInfo {
+  id: string;
+  name: string;
+  category_id: string;
+  category_label: string;
+  domains: string[];
+  url_regex: string;
+  supported_content: string[];
+  supported_outputs: string[];
+  recommended_engine: string;
+  default_mode?: "video_mp4" | "audio_mp3" | "photo";
+}
+
+export interface PlatformCategory {
+  id: string;
+  label: string;
+  platforms: PlatformInfo[];
 }
 
 export interface JobResult {

@@ -6,10 +6,11 @@ import { ProbeData } from "@/types";
 
 interface MediaPreviewCardProps {
   data: ProbeData;
-  onDownload: (mode: "video_mp4" | "audio_mp3" | "photo") => void;
+  onDownload: (mode?: "video_mp4" | "audio_mp3" | "photo") => void;
   isDownloading: boolean;
   downloadProgress: number;
-  downloadStatusMessage: string;
+  downloadStatusMessage?: string;
+  statusMessage?: string;
 }
 
 export function MediaPreviewCard({
@@ -18,7 +19,9 @@ export function MediaPreviewCard({
   isDownloading,
   downloadProgress,
   downloadStatusMessage,
+  statusMessage,
 }: MediaPreviewCardProps) {
+  const activeMessage = downloadStatusMessage || statusMessage || "";
   return (
     <section className="w-full bg-surface rounded-xl p-4 border border-border-hairline shadow-sm mb-6 transition-all">
       <div className="flex flex-col md:flex-row gap-5">
@@ -61,8 +64,13 @@ export function MediaPreviewCard({
               <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-primary">
                 <span className="w-1.5 h-1.5 rounded-full bg-signal-orange" />
                 <span className="font-mono text-[10px] font-bold tracking-widest uppercase">
-                  {data.platform}
+                  {data.detected_platform_name || data.platform}
                 </span>
+                {data.detected_engine && (
+                  <span className="text-[10px] text-text-secondary font-mono border-l border-border-hairline pl-1.5 opacity-80">
+                    {data.detected_engine}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-1 text-text-secondary font-mono text-xs">
                 <span>LOSSLESS PARSED</span>
@@ -170,7 +178,7 @@ export function MediaPreviewCard({
           <div className="flex items-center justify-between font-mono text-xs text-text-secondary mb-1.5">
             <span className="flex items-center gap-1.5 text-text-primary font-medium">
               <Loader2 className="w-3 h-3 text-signal-orange animate-spin" />
-              <span>{downloadStatusMessage || "Processing payload..."}</span>
+              <span>{activeMessage || "Processing payload..."}</span>
             </span>
             <span className="text-signal-orange font-semibold">
               {downloadProgress}%

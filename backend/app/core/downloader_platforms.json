@@ -1,0 +1,660 @@
+{
+  "version": "1.0.0",
+  "description": "Daftar platform media terstruktur lengkap dengan pola Regex URL untuk fitur auto-detect di web downloader",
+  "categories": [
+    {
+      "id": "social_short_video",
+      "label": "Media Sosial & Video Pendek",
+      "platforms": [
+        {
+          "id": "tiktok",
+          "name": "TikTok",
+          "domains": [
+            "tiktok.com",
+            "vt.tiktok.com",
+            "vm.tiktok.com",
+            "m.tiktok.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|vt|vm)\\.)?tiktok\\.com\\/.*$",
+          "supported_content": [
+            "Video (No Watermark)",
+            "Audio MP3",
+            "Photo Slide"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "instagram",
+          "name": "Instagram",
+          "domains": [
+            "instagram.com",
+            "instagr.am"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?(instagram\\.com|instagr\\.am)\\/(p|reel|reels|tv|stories)\\/.*$",
+          "supported_content": [
+            "Reels",
+            "Video Post",
+            "Stories",
+            "Carousel Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "facebook",
+          "name": "Facebook",
+          "domains": [
+            "facebook.com",
+            "m.facebook.com",
+            "fb.watch",
+            "fb.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|web)\\.)?(facebook\\.com|fb\\.watch|fb\\.com)\\/.*$",
+          "supported_content": [
+            "Reels",
+            "Video Publik",
+            "Watch"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "x_twitter",
+          "name": "X / Twitter",
+          "domains": [
+            "x.com",
+            "twitter.com",
+            "mobile.twitter.com",
+            "vxtwitter.com",
+            "fxtwitter.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|mobile)\\.)?(x\\.com|twitter\\.com|vxtwitter\\.com|fxtwitter\\.com)\\/[A-Za-z0-9_]+\\/status\\/\\d+.*$",
+          "supported_content": [
+            "Video",
+            "GIF",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "gif",
+            "mp3",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "threads",
+          "name": "Threads",
+          "domains": [
+            "threads.net",
+            "threads.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?threads\\.(net|com)\\/@?[A-Za-z0-9_.]+\\/post\\/[A-Za-z0-9_-]+.*$",
+          "supported_content": [
+            "Video",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "domains": [
+            "youtube.com",
+            "youtu.be",
+            "m.youtube.com",
+            "music.youtube.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|music)\\.)?(youtube\\.com\\/(watch\\?v=|shorts\\/|embed\\/|live\\/)|youtu\\.be\\/)[A-Za-z0-9_-]{11}.*$",
+          "supported_content": [
+            "Video MP4",
+            "Shorts",
+            "Audio MP3"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "webm",
+            "mp3",
+            "m4a"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "snapchat",
+          "name": "Snapchat",
+          "domains": [
+            "snapchat.com",
+            "t.snapchat.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|t|story)\\.)?snapchat\\.com\\/.*$",
+          "supported_content": [
+            "Spotlight",
+            "Public Stories"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "snackvideo_kwai",
+          "name": "Kwai / SnackVideo",
+          "domains": [
+            "snackvideo.com",
+            "sck.io",
+            "kwai.com",
+            "kw.ai"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|s)\\.)?(snackvideo\\.com|sck\\.io|kwai\\.com|kw\\.ai)\\/.*$",
+          "supported_content": [
+            "Video Pendek"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "likee",
+          "name": "Likee",
+          "domains": [
+            "likee.video",
+            "l.likee.video"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|l|m)\\.)?likee\\.video\\/.*$",
+          "supported_content": [
+            "Video Pendek"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        }
+      ]
+    },
+    {
+      "id": "streaming_long_video",
+      "label": "Streaming & Video Panjang",
+      "platforms": [
+        {
+          "id": "bilibili",
+          "name": "Bilibili / Bstation",
+          "domains": [
+            "bilibili.com",
+            "bilibili.tv",
+            "b23.tv"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m)\\.)?(bilibili\\.(com|tv)|b23\\.tv)\\/.*$",
+          "supported_content": [
+            "Video",
+            "Anime/Konten Publik"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "twitch",
+          "name": "Twitch",
+          "domains": [
+            "twitch.tv",
+            "clips.twitch.tv",
+            "m.twitch.tv"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|clips)\\.)?twitch\\.tv\\/.*$",
+          "supported_content": [
+            "Clips",
+            "VOD"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "vimeo",
+          "name": "Vimeo",
+          "domains": [
+            "vimeo.com",
+            "player.vimeo.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|player)\\.)?vimeo\\.com\\/(video\\/)?\\d+.*$",
+          "supported_content": [
+            "Video HD"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "dailymotion",
+          "name": "Dailymotion",
+          "domains": [
+            "dailymotion.com",
+            "dai.ly"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?(dailymotion\\.com\\/video\\/|dai\\.ly\\/)[A-Za-z0-9]+.*$",
+          "supported_content": [
+            "Video"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "rumble",
+          "name": "Rumble",
+          "domains": [
+            "rumble.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?rumble\\.com\\/.*$",
+          "supported_content": [
+            "Video"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "ok_ru",
+          "name": "OK.ru",
+          "domains": [
+            "ok.ru",
+            "odnoklassniki.ru"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m)\\.)?(ok\\.ru|odnoklassniki\\.ru)\\/(video|live)\\/.*$",
+          "supported_content": [
+            "Video"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "vk",
+          "name": "VK",
+          "domains": [
+            "vk.com",
+            "vkvideo.ru",
+            "m.vk.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m)\\.)?(vk\\.com|vkvideo\\.ru)\\/(video|clip).*$",
+          "supported_content": [
+            "Video",
+            "Clips"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "kick",
+          "name": "Kick",
+          "domains": [
+            "kick.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?kick\\.com\\/.*$",
+          "supported_content": [
+            "Clips",
+            "VOD"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        }
+      ]
+    },
+    {
+      "id": "music_audio",
+      "label": "Musik & Audio",
+      "platforms": [
+        {
+          "id": "soundcloud",
+          "name": "SoundCloud",
+          "domains": [
+            "soundcloud.com",
+            "on.soundcloud.com",
+            "m.soundcloud.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|on)\\.)?soundcloud\\.com\\/.*$",
+          "supported_content": [
+            "Track MP3",
+            "Playlist"
+          ],
+          "supported_outputs": [
+            "mp3",
+            "m4a",
+            "wav"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "spotify",
+          "name": "Spotify",
+          "domains": [
+            "open.spotify.com",
+            "spotify.link"
+          ],
+          "url_regex": "^https?:\\/\\/(open\\.spotify\\.com\\/(track|album|playlist|episode)\\/[A-Za-z0-9]+|spotify\\.link\\/[A-Za-z0-9]+).*$",
+          "supported_content": [
+            "Track (via Metadata Match)",
+            "Playlist"
+          ],
+          "supported_outputs": [
+            "mp3",
+            "m4a"
+          ],
+          "recommended_engine": "spotDL / yt-dlp (metadata match)"
+        },
+        {
+          "id": "bandcamp",
+          "name": "Bandcamp",
+          "domains": [
+            "bandcamp.com"
+          ],
+          "url_regex": "^https?:\\/\\/[A-Za-z0-9-]+\\.bandcamp\\.com\\/(track|album)\\/.*$",
+          "supported_content": [
+            "Track",
+            "Album"
+          ],
+          "supported_outputs": [
+            "mp3",
+            "flac"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "mixcloud",
+          "name": "Mixcloud",
+          "domains": [
+            "mixcloud.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?mixcloud\\.com\\/[A-Za-z0-9_-]+\\/[A-Za-z0-9_-]+\\/?.*$",
+          "supported_content": [
+            "Podcast",
+            "DJ Set"
+          ],
+          "supported_outputs": [
+            "mp3",
+            "m4a"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "audiomack",
+          "name": "Audiomack",
+          "domains": [
+            "audiomack.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?audiomack\\.com\\/[A-Za-z0-9_-]+\\/(song|album)\\/.*$",
+          "supported_content": [
+            "Musik MP3"
+          ],
+          "supported_outputs": [
+            "mp3",
+            "m4a"
+          ],
+          "recommended_engine": "yt-dlp"
+        }
+      ]
+    },
+    {
+      "id": "image_design_forum",
+      "label": "Gambar, Desain & Forum",
+      "platforms": [
+        {
+          "id": "pinterest",
+          "name": "Pinterest",
+          "domains": [
+            "pinterest.com",
+            "id.pinterest.com",
+            "pin.it"
+          ],
+          "url_regex": "^https?:\\/\\/(([a-z]{2,3}|www)\\.)?(pinterest\\.[a-z.]+|pin\\.it)\\/.*$",
+          "supported_content": [
+            "Video Pin",
+            "GIF",
+            "Foto HD"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "gif",
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "reddit",
+          "name": "Reddit",
+          "domains": [
+            "reddit.com",
+            "old.reddit.com",
+            "redd.it",
+            "v.redd.it"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|old|v|i)\\.)?(reddit\\.com|redd\\.it)\\/.*$",
+          "supported_content": [
+            "Video (dengan Audio)",
+            "GIF",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "gif",
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "imgur",
+          "name": "Imgur",
+          "domains": [
+            "imgur.com",
+            "i.imgur.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|i|m)\\.)?imgur\\.com\\/.*$",
+          "supported_content": [
+            "Gambar",
+            "Album",
+            "GIF/MP4"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "gif",
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "gallery-dl / yt-dlp"
+        },
+        {
+          "id": "tumblr",
+          "name": "Tumblr",
+          "domains": [
+            "tumblr.com"
+          ],
+          "url_regex": "^https?:\\/\\/([A-Za-z0-9-]+\\.)?tumblr\\.com\\/.*$",
+          "supported_content": [
+            "Video",
+            "GIF",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "gif",
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "gallery-dl / yt-dlp"
+        },
+        {
+          "id": "9gag",
+          "name": "9GAG",
+          "domains": [
+            "9gag.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?9gag\\.com\\/gag\\/[A-Za-z0-9]+.*$",
+          "supported_content": [
+            "Video",
+            "GIF",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "flickr",
+          "name": "Flickr",
+          "domains": [
+            "flickr.com",
+            "flic.kr"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?(flickr\\.com\\/photos\\/|flic\\.kr\\/p\\/).*$",
+          "supported_content": [
+            "Foto HD"
+          ],
+          "supported_outputs": [
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "gallery-dl"
+        },
+        {
+          "id": "deviantart",
+          "name": "DeviantArt",
+          "domains": [
+            "deviantart.com",
+            "fav.me"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?(deviantart\\.com\\/[A-Za-z0-9_-]+\\/art\\/|fav\\.me\\/).*$",
+          "supported_content": [
+            "Gambar",
+            "Artwork"
+          ],
+          "supported_outputs": [
+            "jpg",
+            "png"
+          ],
+          "recommended_engine": "gallery-dl"
+        }
+      ]
+    },
+    {
+      "id": "asia_china",
+      "label": "Platform China & Asia",
+      "platforms": [
+        {
+          "id": "douyin",
+          "name": "Douyin",
+          "domains": [
+            "douyin.com",
+            "v.douyin.com",
+            "iesdouyin.com"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|v|m)\\.)?(douyin\\.com|iesdouyin\\.com)\\/.*$",
+          "supported_content": [
+            "Video (No Watermark)",
+            "Audio MP3"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        },
+        {
+          "id": "xiaohongshu",
+          "name": "Xiaohongshu (RED)",
+          "domains": [
+            "xiaohongshu.com",
+            "xhslink.com"
+          ],
+          "url_regex": "^https?:\\/\\/(www\\.)?(xiaohongshu\\.com|xhslink\\.com)\\/.*$",
+          "supported_content": [
+            "Video",
+            "Foto (No Watermark)"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "weibo",
+          "name": "Weibo",
+          "domains": [
+            "weibo.com",
+            "weibo.cn",
+            "m.weibo.cn"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|m|video)\\.)?weibo\\.(com|cn)\\/.*$",
+          "supported_content": [
+            "Video",
+            "Foto"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "jpg"
+          ],
+          "recommended_engine": "yt-dlp / gallery-dl"
+        },
+        {
+          "id": "niconico",
+          "name": "Niconico",
+          "domains": [
+            "nicovideo.jp",
+            "nico.ms"
+          ],
+          "url_regex": "^https?:\\/\\/((?:www|sp|m)\\.)?(nicovideo\\.jp\\/watch\\/|nico\\.ms\\/).*$",
+          "supported_content": [
+            "Video"
+          ],
+          "supported_outputs": [
+            "mp4",
+            "mp3"
+          ],
+          "recommended_engine": "yt-dlp"
+        }
+      ]
+    }
+  ]
+}

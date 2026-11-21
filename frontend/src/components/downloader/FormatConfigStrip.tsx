@@ -7,7 +7,7 @@ interface FormatConfigStripProps {
   onModeChange: (mode: "video_mp4" | "audio_mp3" | "photo") => void;
   quality: string;
   onQualityChange: (quality: string) => void;
-  availableQualities: string[];
+  availableQualities?: string[];
   audioBitrate: string;
   onAudioBitrateChange: (bitrate: string) => void;
 }
@@ -17,7 +17,7 @@ export function FormatConfigStrip({
   onModeChange,
   quality,
   onQualityChange,
-  availableQualities,
+  availableQualities = [],
   audioBitrate,
   onAudioBitrateChange,
 }: FormatConfigStripProps) {

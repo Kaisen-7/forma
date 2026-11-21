@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowDown, Clipboard, Link as LinkIcon, Loader2, X } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowDown, Check, Clipboard, Globe2, Link as LinkIcon, Loader2, Sparkles, X } from "lucide-react";
+import { detectPlatform } from "@/lib/platforms";
 
 interface UrlInputBarProps {
   url: string;
@@ -17,6 +18,11 @@ export function UrlInputBar({
   isLoading,
 }: UrlInputBarProps) {
   const [copiedFeedback, setCopiedFeedback] = useState(false);
+
+  // Real-time platform auto-detection
+  const detectedPlatform = useMemo(() => {
+    return detectPlatform(url);
+  }, [url]);
 
   const handlePaste = async () => {
     try {
@@ -40,68 +46,99 @@ export function UrlInputBar({
   };
 
   return (
-    <div className="w-full bg-surface rounded-xl p-1.5 border border-border-hairline shadow-sm flex items-center gap-2 transition-all focus-within:ring-1 focus-within:ring-text-primary/20">
-      {/* Leading Icon */}
-      <div className="pl-2 flex items-center justify-center text-text-secondary shrink-0">
-        <LinkIcon className="w-4 h-4" />
-      </div>
+    <div className="w-full flex flex-col gap-1.5">
+      {/* Primary Dock */}
+      <div className="w-full bg-surface rounded-xl p-1.5 border border-border-hairline shadow-sm flex items-center gap-2 transition-all focus-within:ring-1 focus-within:ring-text-primary/20">
+        {/* Leading Icon */}
+        <div className="pl-2 flex items-center justify-center text-text-secondary shrink-0">
+          <LinkIcon className="w-4 h-4" />
+        </div>
 
-      {/* Input */}
-      <input
-        type="url"
-        value={url}
-        onChange={(e) => onUrlChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="Paste video, track, or post URL here..."
-        className="w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-1.5 px-1 truncate"
-      />
+        {/* Input */}
+        <input
+          type="url"
+          value={url}
+          onChange={(e) => onUrlChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Paste video, track, or post URL here..."
+          className="w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-1.5 px-1 truncate"
+        />
 
-      {/* Inline Quick Actions */}
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={handlePaste}
-          title="Paste from clipboard"
-          className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded bg-surface-subtle border border-border-hairline text-text-primary font-mono text-xs hover:bg-surface-container active:translate-y-[1px] transition-all"
-        >
-          <Clipboard className="w-3.5 h-3.5 text-text-secondary" />
-          <span>{copiedFeedback ? "Pasted" : "Paste"}</span>
-          <kbd className="px-1 py-0.5 rounded bg-surface text-text-secondary text-[10px] font-mono leading-none border border-border-hairline/80">
-            ⌘V
-          </kbd>
-        </button>
+        {/* Inline Detected Platform Pill */}
+        {detectedPlatform && (
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent-primary/10 border border-accent-primary/20 text-accent-primary shrink-0 animate-in fade-in zoom-in-95 duration-150">
+            <span className="w-1.5 h-1.5 rounded-full bg-accent-primary animate-pulse" />
+            <span className="text-xs font-semibold tracking-tight">
+              {detectedPlatform.name}
+            </span>
+            <span className="text-[10px] text-text-secondary font-mono opacity-80 border-l border-border-hairline pl-1.5">
+              {detectedPlatform.recommended_engine.split(" / ")[0]}
+            </span>
+          </div>
+        )}
 
-        {url && (
+        {/* Inline Quick Actions */}
+        <div className="flex items-center gap-1 shrink-0">
+          {url ? (
+            <button
+              onClick={() => onUrlChange("")}
+              className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors"
+              title="Clear input"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              onClick={handlePaste}
+              className="px-2.5 py-1.5 text-xs font-mono font-medium text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors flex items-center gap-1.5"
+            >
+              {copiedFeedback ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-accent-primary" />
+                  <span>Pasted</span>
+                </>
+              ) : (
+                <>
+                  <Clipboard className="w-3.5 h-3.5" />
+                  <span>Paste</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {/* Submit Action */}
           <button
-            type="button"
-            onClick={() => onUrlChange("")}
-            title="Clear input"
-            className="w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition-colors"
+            onClick={onFetch}
+            disabled={isLoading || !url.trim()}
+            className="px-3.5 py-2 bg-text-primary text-surface font-medium text-xs rounded-lg hover:bg-text-primary/90 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5 shrink-0"
           >
-            <X className="w-3.5 h-3.5" />
+            {isLoading ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Inspecting...</span>
+              </>
+            ) : (
+              <>
+                <span>Inspect</span>
+                <ArrowDown className="w-3.5 h-3.5" />
+              </>
+            )}
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Signal Action Trigger */}
-      <button
-        type="button"
-        onClick={onFetch}
-        disabled={isLoading || !url.trim()}
-        className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-signal-orange text-white font-medium text-sm hover:opacity-95 transition-all active:translate-y-[1px] shadow-sm disabled:opacity-50 disabled:pointer-events-none shrink-0"
-      >
-        {isLoading ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Parsing</span>
-          </>
-        ) : (
-          <>
-            <span>Fetch</span>
-            <ArrowDown className="w-4 h-4" />
-          </>
-        )}
-      </button>
+      {/* Mobile-only platform badge */}
+      {detectedPlatform && (
+        <div className="sm:hidden flex items-center justify-between px-2 text-[11px] text-text-secondary">
+          <span className="flex items-center gap-1.5 text-accent-primary font-medium">
+            <Sparkles className="w-3 h-3" />
+            Detected: {detectedPlatform.name}
+          </span>
+          <span className="font-mono text-[10px] opacity-75">
+            Engine: {detectedPlatform.recommended_engine}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Search,
+} from "lucide-react";
 import { getFileDownloadUrl, getJobStatus, probeMedia, startDownload } from "@/lib/api";
+import { detectPlatform, getAllCategories, getAllPlatforms } from "@/lib/platforms";
 import { ProbeData } from "@/types";
 import { FormatConfigStrip } from "./FormatConfigStrip";
 import { MediaPreviewCard } from "./MediaPreviewCard";
@@ -26,7 +32,24 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadStatusMessage, setDownloadStatusMessage] = useState("");
 
+  // Catalog Directory state
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [activeCatalogCategory, setActiveCatalogCategory] = useState<string>("all");
+
   const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const categories = useMemo(() => getAllCategories(), []);
+  const allPlatformsList = useMemo(() => getAllPlatforms(), []);
+
+  // Auto-switch mode when user inputs an URL matching specialized platform
+  useEffect(() => {
+    if (!url.trim()) return;
+    const detected = detectPlatform(url);
+    if (detected && detected.default_mode) {
+      setMode(detected.default_mode);
+    }
+  }, [url]);
 
   const handleFetch = async () => {
     if (!url.trim()) return;
@@ -61,45 +84,35 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
         audioBitrate
       );
       setDownloadJobId(job_id);
-      if (onQueueUpdate) onQueueUpdate(1);
 
-      // Start polling status
+      // Start polling
       pollIntervalRef.current = setInterval(async () => {
         try {
           const status = await getJobStatus(job_id);
           setDownloadProgress(status.progress);
-          setDownloadStatusMessage(status.message || "Processing...");
+          setDownloadStatusMessage(status.message || `Processing... ${status.progress}%`);
 
           if (status.status === "completed") {
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsDownloading(false);
-            setDownloadProgress(100);
-            setDownloadStatusMessage("Download complete!");
-            if (onQueueUpdate) onQueueUpdate(0);
-
-            // Trigger file download
-            const link = document.createElement("a");
-            link.href = getFileDownloadUrl(job_id);
-            link.download = status.result?.filename || "download";
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
+            if (status.result?.download_url) {
+              const fullUrl = getFileDownloadUrl(status.result.download_url);
+              window.open(fullUrl, "_blank");
+            }
           } else if (status.status === "failed") {
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsDownloading(false);
-            setDownloadStatusMessage(`Failed: ${status.error || "Unknown error"}`);
-            if (onQueueUpdate) onQueueUpdate(0);
+            setProbeError(status.error || "Retrieval job failed.");
           }
         } catch (e: any) {
           if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
           setIsDownloading(false);
-          setDownloadStatusMessage(`Polling error: ${e.message}`);
-          if (onQueueUpdate) onQueueUpdate(0);
+          setProbeError("Failed to poll retrieval status.");
         }
       }, 1000);
     } catch (err: any) {
       setIsDownloading(false);
-      setDownloadStatusMessage(`Error: ${err.message}`);
+      setProbeError(err.message || "Could not initiate download job.");
     }
   };
 
@@ -109,59 +122,56 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     };
   }, []);
 
+  // Filtered platforms for catalog directory
+  const filteredPlatforms = useMemo(() => {
+    return allPlatformsList.filter((p) => {
+      const matchCat = activeCatalogCategory === "all" || p.category_id === activeCatalogCategory;
+      const q = catalogSearch.toLowerCase().trim();
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.id.toLowerCase().includes(q) ||
+        p.domains.some((d) => d.toLowerCase().includes(q)) ||
+        p.supported_content.some((c) => c.toLowerCase().includes(q));
+      return matchCat && matchSearch;
+    });
+  }, [allPlatformsList, activeCatalogCategory, catalogSearch]);
+
   return (
-    <div className="flex flex-col w-full pb-16">
-      {/* 1. Header Spec */}
-      <section className="flex flex-col items-center text-center mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-subtle border border-border-hairline mb-3 text-text-secondary">
-          <span className="w-1.5 h-1.5 rounded-full bg-signal-orange animate-pulse" />
-          <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-text-primary">
-            CORE ENGINE ONLINE
-          </span>
+    <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto py-2">
+      {/* Search Input Dock */}
+      <UrlInputBar
+        url={url}
+        onUrlChange={setUrl}
+        onFetch={handleFetch}
+        isLoading={isProbing}
+      />
+
+      {/* Format Configuration Strip */}
+      <FormatConfigStrip
+        mode={mode}
+        onModeChange={setMode}
+        quality={quality}
+        onQualityChange={setQuality}
+        availableQualities={probeData?.available_qualities || []}
+        audioBitrate={audioBitrate}
+        onAudioBitrateChange={setAudioBitrate}
+      />
+
+      {/* Error Banner */}
+      {probeError && (
+        <div className="w-full bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-red-600 dark:text-red-400 text-xs font-mono flex items-center justify-between">
+          <span>{probeError}</span>
+          <button
+            onClick={() => setProbeError(null)}
+            className="hover:underline font-bold ml-2"
+          >
+            Dismiss
+          </button>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-semibold text-text-primary tracking-tight max-w-[620px]">
-          Grab media from anywhere.
-        </h1>
-        <div className="flex items-center justify-center gap-2 mt-2 font-mono text-xs text-text-secondary tracking-normal flex-wrap">
-          <span>VIDEO</span>
-          <span className="text-text-secondary/40">•</span>
-          <span>AUDIO</span>
-          <span className="text-text-secondary/40">•</span>
-          <span>PHOTO</span>
-          <span className="text-text-secondary/40">—</span>
-          <span>NO WATERMARKS</span>
-          <span className="text-text-secondary/40">•</span>
-          <span className="text-text-primary font-medium">AUTO-DELETED IN 30M</span>
-        </div>
-      </section>
+      )}
 
-      {/* 2. URL Input Omni-Dock & Format Strip */}
-      <section className="w-full flex flex-col gap-2 mb-6">
-        <UrlInputBar
-          url={url}
-          onUrlChange={setUrl}
-          onFetch={handleFetch}
-          isLoading={isProbing}
-        />
-
-        <FormatConfigStrip
-          mode={mode}
-          onModeChange={setMode}
-          quality={quality}
-          onQualityChange={setQuality}
-          availableQualities={probeData?.available_qualities || []}
-          audioBitrate={audioBitrate}
-          onAudioBitrateChange={setAudioBitrate}
-        />
-
-        {probeError && (
-          <div className="mt-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 font-mono text-xs">
-            {probeError}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Fetched Preview Card */}
+      {/* Media Preview Card */}
       {probeData && (
         <MediaPreviewCard
           data={probeData}
@@ -172,71 +182,122 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
         />
       )}
 
-      {/* 4. Inspection Bento Grid */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-10">
-        <div className="p-4 rounded-xl bg-surface border border-border-hairline shadow-sm flex flex-col justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-text-secondary mb-2">
-            AUDIO CHANNEL MAP
+      {/* Supported Platforms Directory Reference (Bento / Accordion) */}
+      <div className="w-full bg-surface rounded-xl border border-border-hairline p-4 transition-all">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => setShowCatalog((prev) => !prev)}
+            className="flex items-center gap-2 text-xs font-mono font-medium text-text-primary hover:text-accent-primary transition-colors"
+          >
+            {showCatalog ? (
+              <ChevronDown className="w-4 h-4 text-accent-primary" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-text-secondary" />
+            )}
+            <span className="uppercase tracking-wider">
+              Index of Supported Platforms [{allPlatformsList.length}]
+            </span>
+            <span className="px-2 py-0.5 rounded text-[10px] bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 font-mono">
+              Operational
+            </span>
+          </button>
+
+          <span className="text-[11px] text-text-secondary font-mono hidden sm:inline">
+            5 Categories • Auto-Detect Active
           </span>
-          <div>
-            <div className="text-base font-semibold text-text-primary">2.0 Stereo</div>
-            <div className="font-mono text-[11px] text-text-secondary mt-0.5">
-              48,000 Hz · 32-bit Float Internal
+        </div>
+
+        {showCatalog && (
+          <div className="mt-4 pt-4 border-t border-border-hairline flex flex-col gap-4 animate-in fade-in duration-200">
+            {/* Catalog Controls */}
+            <div className="flex flex-col sm:flex-row gap-2 justify-between items-stretch sm:items-center">
+              {/* Category Pills */}
+              <div className="flex flex-wrap gap-1">
+                <button
+                  onClick={() => setActiveCatalogCategory("all")}
+                  className={`px-2.5 py-1 text-xs rounded-md font-mono transition-colors ${
+                    activeCatalogCategory === "all"
+                      ? "bg-text-primary text-surface font-medium"
+                      : "bg-surface-elevated text-text-secondary hover:text-text-primary border border-border-hairline"
+                  }`}
+                >
+                  All ({allPlatformsList.length})
+                </button>
+                {categories.map((c) => (
+                  <button
+                    key={c.id}
+                    onClick={() => setActiveCatalogCategory(c.id)}
+                    className={`px-2.5 py-1 text-xs rounded-md font-mono transition-colors ${
+                      activeCatalogCategory === c.id
+                        ? "bg-text-primary text-surface font-medium"
+                        : "bg-surface-elevated text-text-secondary hover:text-text-primary border border-border-hairline"
+                    }`}
+                  >
+                    {c.label} ({c.platforms.length})
+                  </button>
+                ))}
+              </div>
+
+              {/* Search filter */}
+              <div className="relative shrink-0 sm:w-56">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary" />
+                <input
+                  type="text"
+                  value={catalogSearch}
+                  onChange={(e) => setCatalogSearch(e.target.value)}
+                  placeholder="Filter platform..."
+                  className="w-full bg-surface-elevated border border-border-hairline rounded-md pl-8 pr-2 py-1 text-xs font-mono text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                />
+              </div>
             </div>
-          </div>
-        </div>
 
-        <div className="p-4 rounded-xl bg-surface border border-border-hairline shadow-sm flex flex-col justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-text-secondary mb-2">
-            CONTAINER INTEGRITY
-          </span>
-          <div>
-            <div className="text-base font-semibold text-text-primary">Lossless Clean</div>
-            <div className="font-mono text-[11px] text-text-secondary mt-0.5">
-              Zero Metadata Leak · No Tracking ID
+            {/* Platforms Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {filteredPlatforms.map((plat) => (
+                <div
+                  key={plat.id}
+                  className="p-2.5 rounded-lg bg-surface-elevated/40 border border-border-hairline flex flex-col gap-2 hover:border-text-primary/20 transition-all group"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h4 className="text-xs font-semibold text-text-primary group-hover:text-accent-primary transition-colors">
+                        {plat.name}
+                      </h4>
+                      <p className="text-[10px] font-mono text-text-secondary truncate max-w-[200px]">
+                        {plat.domains[0]}
+                      </p>
+                    </div>
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-surface border border-border-hairline text-text-secondary">
+                      {plat.recommended_engine.split(" / ")[0]}
+                    </span>
+                  </div>
+
+                  {/* Badges: formats & content */}
+                  <div className="flex flex-wrap gap-1 mt-auto">
+                    {plat.supported_outputs.map((fmt) => (
+                      <span
+                        key={fmt}
+                        className="text-[9px] font-mono uppercase px-1 py-0.2 rounded bg-surface text-text-secondary border border-border-hairline"
+                      >
+                        {fmt}
+                      </span>
+                    ))}
+                    <span className="text-[9px] text-text-secondary truncate ml-auto">
+                      {plat.supported_content[0]}
+                    </span>
+                  </div>
+                </div>
+              ))}
             </div>
+
+            {filteredPlatforms.length === 0 && (
+              <p className="text-xs font-mono text-text-secondary text-center py-4">
+                No platform matches "{catalogSearch}".
+              </p>
+            )}
           </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-surface border border-border-hairline shadow-sm flex flex-col justify-between">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-text-secondary mb-2">
-            DISPOSITION POLICY
-          </span>
-          <div>
-            <div className="text-base font-semibold text-text-primary">Ephemeral TTL</div>
-            <div className="font-mono text-[11px] text-text-secondary mt-0.5">
-              Auto-purged after 30 minutes
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. Supported Sources Footer */}
-      <footer className="w-full flex flex-col items-center gap-3 pt-6 text-center border-t border-border-hairline/60">
-        <div className="font-mono text-xs text-text-secondary uppercase tracking-widest flex items-center gap-2">
-          <span className="font-semibold text-text-primary">+1,000 SUPPORTED SOURCES</span>
-          <span>•</span>
-          <span>CLIENT-SIDE VERIFIED</span>
-        </div>
-
-        <div className="flex items-center justify-center flex-wrap gap-x-5 gap-y-2 text-text-secondary text-xs font-mono font-medium opacity-80">
-          <span>YOUTUBE</span>
-          <span>TIKTOK</span>
-          <span>INSTAGRAM</span>
-          <span>X / TWITTER</span>
-          <span>REDDIT</span>
-          <span>PINTEREST</span>
-          <span>SOUNDCLOUD</span>
-          <span>VIMEO</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-subtle border border-border-hairline font-mono text-[11px] text-text-secondary mt-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-technical-green animate-pulse" />
-          <span className="text-text-primary font-medium">Pipeline: Healthy</span>
-          <span>•</span>
-          <span>Engine FFmpeg & yt-dlp Active</span>
-        </div>
-      </footer>
+        )}
+      </div>
     </div>
   );
 }
