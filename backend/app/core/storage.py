@@ -111,6 +111,41 @@ class JobStateManager:
             self._init_redis()
         return self._redis_client
 
+    def init_job(self, job_id: str, meta: Optional[Dict[str, Any]] = None) -> None:
+        """Initialize a job record with queued state."""
+        data = {
+            "job_id": job_id,
+            "status": "queued",
+            "progress": 0,
+            "message": "Enqueued in processing pipeline...",
+            **(meta or {}),
+        }
+        self.set_job(job_id, data)
+
+    def complete_job(self, job_id: str, result: Dict[str, Any]) -> None:
+        """Mark a job as completed with its resulting download payload."""
+        self.update_job(
+            job_id,
+            {
+                "status": "completed",
+                "progress": 100,
+                "message": "Job finished successfully.",
+                "result": result,
+            },
+        )
+
+    def fail_job(self, job_id: str, error: str) -> None:
+        """Mark a job as failed with an error message."""
+        self.update_job(
+            job_id,
+            {
+                "status": "failed",
+                "progress": 0,
+                "error": error,
+                "message": f"Failed: {error}",
+            },
+        )
+
     def set_job(self, job_id: str, data: Dict[str, Any], ttl_seconds: Optional[int] = None) -> None:
         ttl = ttl_seconds if ttl_seconds is not None else settings.FILE_TTL_SECONDS
         client = self.get_redis()

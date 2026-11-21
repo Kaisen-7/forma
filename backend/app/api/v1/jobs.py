@@ -41,6 +41,7 @@ async def get_job_status(job_id: str):
 
 
 @router.get("/files/{job_id}")
+@router.get("/jobs/{job_id}/download")
 async def download_job_result(job_id: str):
     """
     Download the converted or retrieved media file for a completed job.
