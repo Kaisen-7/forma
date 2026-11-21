@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     
     # Storage settings
     # Default to cross-platform safe temp directory if /tmp/modul_storage does not exist
-    STORAGE_DIR: str = os.getenv("STORAGE_DIR", os.path.join(tempfile.gettempdir(), "modul_storage"))
+    STORAGE_DIR: str = os.getenv("STORAGE_DIR", os.path.join(tempfile.gettempdir(), "forma_storage"))
     MAX_FILE_SIZE_MB: int = 500
     FILE_TTL_SECONDS: int = 1800  # 30 minutes
     

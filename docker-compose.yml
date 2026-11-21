@@ -1,7 +1,7 @@
 services:
   redis:
     image: redis:7-alpine
-    container_name: modul-redis
+    container_name: forma-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -16,7 +16,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: modul-backend
+    container_name: forma-backend
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -25,12 +25,12 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - STORAGE_DIR=/tmp/modul_storage
+      - STORAGE_DIR=/tmp/forma_storage
       - MAX_FILE_SIZE_MB=500
       - FILE_TTL_SECONDS=1800
       - CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
     volumes:
-      - modul_storage:/tmp/modul_storage
+      - forma_storage:/tmp/forma_storage
     depends_on:
       redis:
         condition: service_healthy
@@ -40,18 +40,18 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: modul-worker
+    container_name: forma-worker
     restart: unless-stopped
     environment:
       - ENVIRONMENT=production
       - REDIS_URL=redis://redis:6379/0
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - STORAGE_DIR=/tmp/modul_storage
+      - STORAGE_DIR=/tmp/forma_storage
       - MAX_FILE_SIZE_MB=500
       - FILE_TTL_SECONDS=1800
     volumes:
-      - modul_storage:/tmp/modul_storage
+      - forma_storage:/tmp/forma_storage
     depends_on:
       redis:
         condition: service_healthy
@@ -61,17 +61,15 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: modul-beat
+    container_name: forma-beat
     restart: unless-stopped
     environment:
       - ENVIRONMENT=production
       - REDIS_URL=redis://redis:6379/0
-      - CELERY_BROKER_URL=redis://redis:6379/0
-      - CELERY_RESULT_BACKEND=redis://redis:6379/0
-      - STORAGE_DIR=/tmp/modul_storage
+      - STORAGE_DIR=/tmp/forma_storage
       - FILE_TTL_SECONDS=1800
     volumes:
-      - modul_storage:/tmp/modul_storage
+      - forma_storage:/tmp/forma_storage
     depends_on:
       redis:
         condition: service_healthy
@@ -81,14 +79,17 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: modul-frontend
+    container_name: forma-frontend
     restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
+      - NODE_ENV=production
       - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+      - PORT=3000
     depends_on:
       - backend
 
 volumes:
-  modul_storage:
+  forma_storage:
+    name: forma_storage
