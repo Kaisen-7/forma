@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Files } from "lucide-react";
 
 interface FileDropzoneProps {
   onFilesSelected: (files: FileList | File[]) => void;
@@ -36,22 +36,21 @@ export function FileDropzone({ onFilesSelected }: FileDropzoneProps) {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       onFilesSelected(e.target.files);
-      // Reset input value so same files can be re-selected if needed
       e.target.value = "";
     }
   };
 
   return (
-    <section className="w-full mb-8">
+    <section className="w-full mb-6">
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`group relative w-full rounded-xl bg-surface border border-dashed p-8 transition-all duration-150 cursor-pointer shadow-sm hover:shadow-md bg-dot-grid active:scale-[0.998] ${
+        className={`group relative w-full rounded-2xl bg-surface border border-dashed p-6 sm:p-10 transition-all duration-200 cursor-pointer shadow-xs hover:shadow-sm active:scale-[0.998] ${
           isDragOver
             ? "border-signal-orange bg-surface-subtle"
-            : "border-border-hairline hover:border-text-secondary/50"
+            : "border-border-hairline hover:border-text-secondary/60"
         }`}
       >
         <input
@@ -62,51 +61,36 @@ export function FileDropzone({ onFilesSelected }: FileDropzoneProps) {
           className="hidden"
         />
 
-        <div className="flex flex-col items-center justify-center text-center gap-3 py-4 pointer-events-none">
-          {/* Mechanical Upload Glyph */}
-          <div className="w-12 h-12 rounded-full bg-surface-subtle border border-border-hairline flex items-center justify-center text-text-primary transition-transform duration-200 group-hover:-translate-y-0.5 shadow-[0_1px_0_0_rgba(18,18,17,0.06)]">
+        <div className="flex flex-col items-center justify-center text-center gap-3 pointer-events-none">
+          {/* Upload Glyph */}
+          <div className="w-12 h-12 rounded-2xl bg-surface-subtle border border-border-hairline flex items-center justify-center text-text-primary transition-transform duration-200 group-hover:-translate-y-0.5 shadow-xs">
             <ArrowUp className="w-5 h-5 text-signal-orange" />
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="font-semibold text-base text-text-primary">
+            <span className="font-semibold text-base sm:text-lg text-text-primary tracking-tight">
               Drop files here or click to browse
             </span>
             <span className="text-xs text-text-secondary">
-              Drag and drop multiple files to batch convert in parallel
+              Upload single or multiple files for fast parallel conversion
             </span>
           </div>
 
-          {/* Spec Capability Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 max-w-[680px]">
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              PNG / JPG / WEBP / AVIF / SVG / PSD
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              MP4 / MKV / MOV / WEBM
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              MP3 / WAV / FLAC / AAC / OGG
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              PDF / DOCX / ODT / RTF / TXT
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              XLSX / CSV / JSON / YAML / TOML
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              EPUB / MOBI / AZW3
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              TTF / OTF / WOFF2
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              OBJ / STL / GLB / FBX
-            </span>
-            <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-surface-subtle border border-border-hairline text-text-secondary">
-              ZIP / 7Z / TAR.GZ
-            </span>
+          {/* Clean Category Summary Pill Row */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 max-w-lg">
+            {["Images", "Videos", "Audio", "Documents", "Spreadsheets", "Archives", "3D & Fonts"].map((cat) => (
+              <span
+                key={cat}
+                className="font-mono text-[10px] uppercase px-2 py-0.5 rounded-md bg-surface-subtle border border-border-hairline text-text-secondary"
+              >
+                {cat}
+              </span>
+            ))}
           </div>
+
+          <span className="text-[11px] font-mono text-text-secondary/70 pt-1">
+            90+ formats supported · Up to 500 MB per file
+          </span>
         </div>
       </div>
     </section>

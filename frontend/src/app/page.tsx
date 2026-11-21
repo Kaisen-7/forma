@@ -11,7 +11,7 @@ export default function HomePage() {
   const [activeQueueCount, setActiveQueueCount] = useState<number>(0);
 
   return (
-    <div className="min-h-screen bg-canvas text-text-primary selection:bg-signal-orange selection:text-white">
+    <div className="min-h-screen bg-canvas text-text-primary selection:bg-signal-orange selection:text-white flex flex-col justify-between">
       {/* Top Header */}
       <TopBar
         activeTab={activeTab}
@@ -19,9 +19,9 @@ export default function HomePage() {
         activeQueueCount={activeQueueCount}
       />
 
-      {/* Main Workspace Cockpit */}
-      <main className="w-full pt-20 min-h-screen">
-        <div className="max-w-[820px] mx-auto px-4 py-8">
+      {/* Main Workspace */}
+      <main className="w-full pt-20 flex-1">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
           {activeTab === "downloader" ? (
             <DownloaderView onQueueUpdate={setActiveQueueCount} />
           ) : activeTab === "converter" ? (
@@ -31,6 +31,22 @@ export default function HomePage() {
           )}
         </div>
       </main>
+
+      {/* Minimalist Human Footer */}
+      <footer className="w-full border-t border-border-hairline py-6 px-4 mt-12 bg-surface/40">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary font-mono">
+          <div className="flex items-center gap-2">
+            <span className="font-semibold text-text-primary">MODUL</span>
+            <span>·</span>
+            <span>All-in-One Media & File Utility</span>
+          </div>
+          <div className="flex items-center gap-4 text-[11px]">
+            <span>FastAPI & Next.js</span>
+            <span>·</span>
+            <span>Client-Safe & Ephemeral</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

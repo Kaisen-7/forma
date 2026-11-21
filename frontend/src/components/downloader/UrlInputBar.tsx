@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDown, Check, Clipboard, Link as LinkIcon, Loader2, Search, Sparkles, X } from "lucide-react";
+import { ArrowDown, Check, Clipboard, Link as LinkIcon, Loader2, Search, X } from "lucide-react";
 import { detectPlatform } from "@/lib/platforms";
 
 interface UrlInputBarProps {
@@ -28,7 +28,7 @@ export function UrlInputBar({
     return detectPlatform(url);
   }, [url]);
 
-  // Determine whether input looks like search keywords rather than a direct URL
+  // Determine whether input is search query or direct link
   const isSearchQuery = useMemo(() => {
     const clean = url.trim();
     if (!clean) return false;
@@ -49,7 +49,7 @@ export function UrlInputBar({
         }
       }
     } catch {
-      // Fallback
+      // Clipboard fallback
     }
   };
 
@@ -69,9 +69,9 @@ export function UrlInputBar({
   };
 
   return (
-    <div className="w-full flex flex-col gap-1.5">
-      {/* Primary Dock */}
-      <div className="w-full bg-surface rounded-xl p-1.5 border border-border-hairline shadow-sm flex items-center gap-2 transition-all focus-within:ring-1 focus-within:ring-text-primary/20">
+    <div className="w-full flex flex-col gap-2">
+      {/* Primary Input Dock */}
+      <div className="w-full bg-surface rounded-2xl p-2 border border-border-hairline shadow-xs flex items-center gap-2 transition-all focus-within:ring-2 focus-within:ring-text-primary/10">
         {/* Leading Icon */}
         <div className="pl-2 flex items-center justify-center text-text-secondary shrink-0">
           {isSearchQuery ? (
@@ -87,37 +87,28 @@ export function UrlInputBar({
           value={url}
           onChange={(e) => onUrlChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Paste media link or type keyword to search YouTube (e.g. evaluasi hindia)..."
-          className="w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-1.5 px-1 truncate"
+          placeholder="Paste link or search YouTube..."
+          className="w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-1 px-1 truncate"
         />
 
         {/* Inline Detected Platform Pill */}
         {detectedPlatform && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-accent-primary/10 border border-accent-primary/20 text-accent-primary shrink-0 animate-in fade-in zoom-in-95 duration-150">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent-primary animate-pulse" />
-            <span className="text-xs font-semibold tracking-tight">
-              {detectedPlatform.name}
-            </span>
-            <span className="text-[10px] text-text-secondary font-mono opacity-80 border-l border-border-hairline pl-1.5">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-subtle border border-border-hairline text-text-primary shrink-0 text-xs font-medium">
+            <span>{detectedPlatform.name}</span>
+            <span className="text-[10px] text-text-secondary font-mono border-l border-border-hairline pl-1.5">
               {detectedPlatform.recommended_engine.split(" / ")[0]}
             </span>
           </div>
         )}
 
-        {/* Inline Search Query Pill */}
+        {/* Inline Search Indicator Pill */}
         {isSearchQuery && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-signal-orange/10 border border-signal-orange/20 text-signal-orange shrink-0 animate-in fade-in zoom-in-95 duration-150">
-            <span className="w-1.5 h-1.5 rounded-full bg-signal-orange animate-pulse" />
-            <span className="text-xs font-semibold tracking-tight">
-              YouTube Search
-            </span>
-            <span className="text-[10px] text-text-secondary font-mono opacity-80 border-l border-border-hairline pl-1.5">
-              yt-dlp
-            </span>
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-signal-orange/10 border border-signal-orange/20 text-signal-orange shrink-0 text-xs font-medium">
+            <span>YouTube Search</span>
           </div>
         )}
 
-        {/* Inline Quick Actions */}
+        {/* Inline Actions */}
         <div className="flex items-center gap-1 shrink-0">
           {url ? (
             <button
@@ -146,16 +137,16 @@ export function UrlInputBar({
             </button>
           )}
 
-          {/* Submit Action */}
+          {/* Submit Button */}
           <button
             onClick={handleAction}
             disabled={isLoading || isSearching || !url.trim()}
-            className="px-3.5 py-2 bg-text-primary text-surface font-medium text-xs rounded-lg hover:bg-text-primary/90 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5 shrink-0"
+            className="px-3.5 py-2 bg-text-primary text-surface font-medium text-xs rounded-xl hover:bg-text-primary/90 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5 shrink-0 shadow-xs"
           >
             {isLoading || isSearching ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>{isSearching ? "Searching..." : "Inspecting..."}</span>
+                <span>{isSearching ? "Searching..." : "Loading..."}</span>
               </>
             ) : isSearchQuery ? (
               <>
@@ -172,12 +163,11 @@ export function UrlInputBar({
         </div>
       </div>
 
-      {/* Mobile-only platform or search badge */}
+      {/* Mobile-only detected platform badge */}
       {detectedPlatform && (
         <div className="sm:hidden flex items-center justify-between px-2 text-[11px] text-text-secondary">
-          <span className="flex items-center gap-1.5 text-accent-primary font-medium">
-            <Sparkles className="w-3 h-3" />
-            Detected: {detectedPlatform.name}
+          <span className="text-text-primary font-medium">
+            Platform: {detectedPlatform.name}
           </span>
           <span className="font-mono text-[10px] opacity-75">
             Engine: {detectedPlatform.recommended_engine}
@@ -186,12 +176,9 @@ export function UrlInputBar({
       )}
 
       {isSearchQuery && (
-        <div className="sm:hidden flex items-center justify-between px-2 text-[11px] text-text-secondary">
-          <span className="flex items-center gap-1.5 text-signal-orange font-medium">
-            <Search className="w-3 h-3" />
-            YouTube Search Mode
-          </span>
-          <span className="font-mono text-[10px] opacity-75">Engine: yt-dlp</span>
+        <div className="sm:hidden flex items-center justify-between px-2 text-[11px] text-signal-orange">
+          <span className="font-medium">Searching YouTube</span>
+          <span className="font-mono text-[10px] opacity-75">via yt-dlp</span>
         </div>
       )}
     </div>

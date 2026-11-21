@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { ChevronDown, RefreshCw, Trash2 } from "lucide-react";
 import { formatBytes } from "@/lib/formats";
 import { ConversionQueueItem } from "@/types";
 import { QueueRowItem } from "./QueueRowItem";
@@ -34,23 +34,24 @@ export function ConversionQueueList({
   const pendingCount = queue.filter((i) => i.status === "pending").length;
 
   return (
-    <section className="w-full flex flex-col rounded-xl bg-surface border border-border-hairline shadow-sm overflow-hidden mb-6">
-      {/* Queue Metapanel Header */}
-      <div className="bg-surface-subtle px-4 py-3 flex items-center justify-between font-mono text-xs uppercase text-text-secondary border-b border-border-hairline">
+    <section className="w-full flex flex-col rounded-2xl bg-surface border border-border-hairline shadow-xs overflow-hidden mb-6">
+      {/* Queue Header */}
+      <div className="bg-surface-subtle px-4 py-3 flex items-center justify-between text-xs text-text-secondary border-b border-border-hairline">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-text-primary" />
-          <span className="text-text-primary font-semibold tracking-wider">
-            ACTIVE QUEUE ({queue.length})
+          <span className="text-text-primary font-semibold">
+            Files in Queue ({queue.length})
           </span>
+          <span>·</span>
+          <span className="font-mono text-[11px]">{formatBytes(totalBytes)}</span>
         </div>
-        <div className="hidden sm:flex items-center gap-12 font-medium">
-          <span className="w-28 text-center">TARGET FORMAT</span>
-          <span className="w-40 text-right">STATUS / CONTROL</span>
+        <div className="hidden sm:flex items-center gap-8 font-mono text-[11px]">
+          <span className="w-28 text-center">Output Format</span>
+          <span className="w-36 text-right">Action</span>
         </div>
       </div>
 
       {/* Stacked Queue Rows */}
-      <div className="flex flex-col bg-surface">
+      <div className="flex flex-col bg-surface divide-y divide-border-hairline">
         {queue.map((item) => (
           <QueueRowItem
             key={item.id}
@@ -62,14 +63,11 @@ export function ConversionQueueList({
         ))}
       </div>
 
-      {/* Integrated Tactile Action Deck (Bottom Dock) */}
+      {/* Bottom Batch Actions */}
       <div className="bg-surface-subtle p-3 sm:px-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-border-hairline">
-        {/* Left: Queue Inventory + Global Target Switch */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-text-secondary">
-            {queue.length} FILES · {formatBytes(totalBytes)} TOTAL
-          </span>
-          <div className="h-3 w-[1px] bg-border-hairline hidden sm:block" />
+        {/* Left: Global Target Switcher */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-xs text-text-secondary">Batch convert to:</span>
           <div className="relative inline-flex items-center">
             <select
               defaultValue=""
@@ -79,48 +77,51 @@ export function ConversionQueueList({
                   e.target.value = "";
                 }
               }}
-              className="appearance-none bg-surface border border-border-hairline rounded pl-2.5 pr-6 py-1 font-mono text-xs text-text-primary hover:bg-surface-container transition-all shadow-[0_1px_0_0_rgba(18,18,17,0.06)] focus:outline-none cursor-pointer"
+              className="appearance-none bg-surface border border-border-hairline rounded-lg pl-3 pr-7 py-1 text-xs font-mono text-text-primary hover:bg-surface-elevated transition-colors shadow-xs focus:outline-none cursor-pointer"
             >
               <option value="" disabled>
-                Convert all to...
+                Select target...
               </option>
-              <option value="pdf">All to PDF (Documents & Images)</option>
-              <option value="webp">All to WEBP (Images)</option>
-              <option value="mp4">All to MP4 (Videos)</option>
-              <option value="mp3">All to MP3 (Audio)</option>
-              <option value="xlsx">All to XLSX (Spreadsheets)</option>
-              <option value="json">All to JSON (Structured Data)</option>
-              <option value="zip">All to ZIP (Archives)</option>
-              <option value="woff2">All to WOFF2 (Fonts)</option>
-              <option value="epub">All to EPUB (E-Books)</option>
-              <option value="obj">All to OBJ (3D Models)</option>
+              <option value="pdf">PDF (Documents & Images)</option>
+              <option value="webp">WEBP (Images)</option>
+              <option value="mp4">MP4 (Videos)</option>
+              <option value="mp3">MP3 (Audio)</option>
+              <option value="xlsx">XLSX (Spreadsheets)</option>
+              <option value="json">JSON (Data)</option>
+              <option value="zip">ZIP (Archive)</option>
+              <option value="woff2">WOFF2 (Font)</option>
+              <option value="epub">EPUB (E-Book)</option>
+              <option value="obj">OBJ (3D Model)</option>
             </select>
-            <ChevronDown className="w-3.5 h-3.5 text-text-secondary absolute right-1.5 pointer-events-none" />
+            <ChevronDown className="w-3.5 h-3.5 text-text-secondary absolute right-2 pointer-events-none" />
           </div>
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onClearAll}
-            className="px-3 py-1.5 rounded text-xs text-text-secondary hover:text-text-primary hover:bg-surface-container transition-colors"
+            disabled={isConvertingAll}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-hairline hover:bg-surface-elevated text-xs text-text-secondary hover:text-text-primary transition-colors disabled:opacity-40"
           >
-            Clear All
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Clear All</span>
           </button>
+
           <button
             type="button"
             onClick={onConvertAll}
-            disabled={isConvertingAll || pendingCount === 0}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded bg-signal-orange text-white text-xs font-medium shadow-[0_1px_0_0_rgba(18,18,17,0.12)] hover:opacity-95 active:translate-y-[1px] transition-all disabled:opacity-50"
+            disabled={pendingCount === 0 || isConvertingAll}
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-lg bg-signal-orange text-white text-xs font-medium hover:opacity-90 active:scale-95 transition-all shadow-xs disabled:opacity-40"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isConvertingAll ? "animate-spin" : ""}`}
             />
             <span>
               {isConvertingAll
-                ? "Converting Queue..."
-                : `Convert All (${pendingCount} remaining)`}
+                ? "Converting..."
+                : `Convert All (${pendingCount})`}
             </span>
           </button>
         </div>

@@ -7,12 +7,10 @@ import {
   Copy,
   Download,
   FileCode,
-  Image as ImageIcon,
   Link as LinkIcon,
   Mail,
   QrCode,
   RefreshCw,
-  Sparkles,
   Type,
   Wifi,
   X,
@@ -30,9 +28,9 @@ interface ColorPreset {
 }
 
 const COLOR_PRESETS: ColorPreset[] = [
-  { id: "monochrome", name: "Classic Mono", fg: "#000000", bg: "#FFFFFF" },
+  { id: "monochrome", name: "Classic Black", fg: "#000000", bg: "#FFFFFF" },
   { id: "signal_orange", name: "Signal Orange", fg: "#E84C1E", bg: "#FFFFFF" },
-  { id: "industrial_dark", name: "Carbon Dark", fg: "#F6F6F3", bg: "#0D0D0E" },
+  { id: "dark_mode", name: "Carbon Dark", fg: "#F6F6F3", bg: "#0D0D0E" },
   { id: "blueprint", name: "Swiss Blue", fg: "#1D4ED8", bg: "#FFFFFF" },
 ];
 
@@ -66,8 +64,6 @@ export function QrGeneratorView() {
   const [qrSvgString, setQrSvgString] = useState<string>("");
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
-
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Derive active payload string from form inputs
   const activePayload = useMemo(() => {
@@ -178,7 +174,7 @@ export function QrGeneratorView() {
           ctx.fill();
 
           // Draw Badge Fill
-          ctx.fillStyle = "#E84C1E"; // Signal Orange badge
+          ctx.fillStyle = "#E84C1E";
           ctx.beginPath();
           ctx.roundRect(logoX, logoY, logoSize, logoSize, radius);
           ctx.fill();
@@ -196,7 +192,7 @@ export function QrGeneratorView() {
         img.src = dataUrl;
       })
       .catch((err) => {
-        console.error("Canvas QR Generation error:", err);
+        console.error("Canvas QR error:", err);
         setIsGenerating(false);
       });
   }, [
@@ -246,7 +242,6 @@ export function QrGeneratorView() {
       setCopyFeedback("image");
       setTimeout(() => setCopyFeedback(null), 1500);
     } catch {
-      // Fallback
       handleCopyPayload();
     }
   };
@@ -270,38 +265,38 @@ export function QrGeneratorView() {
 
   return (
     <div className="w-full flex flex-col gap-6">
-      {/* View Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border-hairline pb-4">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border-hairline pb-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-text-primary flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-signal-orange" />
-            <span>Link to QR Utility</span>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2">
+            <QrCode className="w-6 h-6 text-signal-orange" />
+            <span>QR Code Generator</span>
           </h1>
-          <p className="text-xs text-text-secondary mt-0.5 font-mono">
-            High-precision vector & raster QR code engine with real-time industrial presets
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
+            Create clean vector SVG and high-resolution PNG QR codes.
           </p>
         </div>
 
-        {/* Content Mode Selector */}
-        <div className="inline-flex items-center p-0.5 rounded-lg bg-surface-subtle border border-border-hairline shrink-0">
+        {/* Content Mode Tabs */}
+        <div className="inline-flex items-center p-1 rounded-xl bg-surface border border-border-hairline shrink-0 overflow-x-auto">
           <button
             type="button"
             onClick={() => setContentType("url")}
-            className={`px-3 py-1 rounded text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "url"
-                ? "bg-surface text-text-primary shadow-sm border border-border-hairline/60"
+                ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
             <LinkIcon className="w-3.5 h-3.5" />
-            <span>URL</span>
+            <span>Link</span>
           </button>
           <button
             type="button"
             onClick={() => setContentType("text")}
-            className={`px-3 py-1 rounded text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "text"
-                ? "bg-surface text-text-primary shadow-sm border border-border-hairline/60"
+                ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -311,9 +306,9 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("wifi")}
-            className={`px-3 py-1 rounded text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "wifi"
-                ? "bg-surface text-text-primary shadow-sm border border-border-hairline/60"
+                ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -323,9 +318,9 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("email")}
-            className={`px-3 py-1 rounded text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "email"
-                ? "bg-surface text-text-primary shadow-sm border border-border-hairline/60"
+                ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
@@ -335,19 +330,24 @@ export function QrGeneratorView() {
         </div>
       </div>
 
-      {/* Main Two-Bay Cockpit */}
+      {/* Main Grid: On mobile, Preview displays first or sticky so users see changes instantly */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Control Column (Inputs & Customization) */}
-        <div className="lg:col-span-7 flex flex-col gap-5">
-          {/* 1. Payload Input Section */}
-          <div className="bg-surface rounded-xl p-4 border border-border-hairline flex flex-col gap-3">
+        {/* Left Column: Form & Settings (lg: 7 cols) */}
+        <div className="lg:col-span-7 flex flex-col gap-5 order-2 lg:order-1">
+          {/* Payload Form */}
+          <div className="bg-surface rounded-2xl p-5 border border-border-hairline flex flex-col gap-3 shadow-xs">
             <div className="flex items-center justify-between">
               <label className="text-xs font-mono font-medium text-text-secondary uppercase tracking-wider">
-                Payload Input
+                {contentType === "url" && "Target Link / URL"}
+                {contentType === "text" && "Text Content"}
+                {contentType === "wifi" && "Wi-Fi Network Configuration"}
+                {contentType === "email" && "Email Template"}
               </label>
-              <span className="text-[11px] font-mono text-text-secondary">
-                {activePayload.length} bytes
-              </span>
+              {activePayload && (
+                <span className="text-[11px] font-mono text-text-secondary">
+                  {activePayload.length} chars
+                </span>
+              )}
             </div>
 
             {contentType === "url" && (
@@ -357,31 +357,25 @@ export function QrGeneratorView() {
                     type="url"
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
-                    placeholder="https://example.com/target-path"
-                    className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-3 py-2 text-sm font-mono text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                    placeholder="https://example.com"
+                    className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3.5 py-2.5 text-sm font-mono text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-1 focus:ring-text-primary/20"
                   />
                   {urlInput && (
                     <button
                       onClick={() => setUrlInput("")}
-                      className="absolute right-2.5 p-1 text-text-secondary hover:text-text-primary"
+                      className="absolute right-3 p-1 text-text-secondary hover:text-text-primary"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                  <span className="text-[10px] font-mono text-text-secondary py-0.5">
-                    Quick test:
-                  </span>
-                  {[
-                    "https://modul.app",
-                    "https://youtube.com",
-                    "https://github.com",
-                  ].map((preset) => (
+                  <span className="text-[11px] text-text-secondary py-0.5">Presets:</span>
+                  {["https://modul.app", "https://youtube.com", "https://github.com"].map((preset) => (
                     <button
                       key={preset}
                       onClick={() => setUrlInput(preset)}
-                      className="px-2 py-0.5 text-[10px] font-mono rounded bg-surface-subtle hover:bg-surface-container border border-border-hairline text-text-secondary hover:text-text-primary transition-colors"
+                      className="px-2 py-0.5 text-xs font-mono rounded-md bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary transition-colors"
                     >
                       {preset.replace("https://", "")}
                     </button>
@@ -391,56 +385,54 @@ export function QrGeneratorView() {
             )}
 
             {contentType === "text" && (
-              <div className="flex flex-col gap-2">
-                <textarea
-                  rows={4}
-                  value={textInput}
-                  onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Enter any text, code, or cryptographic snippet to encode..."
-                  className="w-full bg-surface-subtle border border-border-hairline rounded-lg p-3 text-sm font-mono text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-1 focus:ring-text-primary/20 resize-none"
-                />
-              </div>
+              <textarea
+                rows={4}
+                value={textInput}
+                onChange={(e) => setTextInput(e.target.value)}
+                placeholder="Type or paste any text or note to encode..."
+                className="w-full bg-surface-subtle border border-border-hairline rounded-xl p-3.5 text-sm font-mono text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:ring-1 focus:ring-text-primary/20 resize-none"
+              />
             )}
 
             {contentType === "wifi" && (
               <div className="flex flex-col gap-3">
                 <div>
-                  <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                    Network SSID (Name)
+                  <label className="text-xs font-medium text-text-secondary block mb-1">
+                    Wi-Fi Name (SSID)
                   </label>
                   <input
                     type="text"
                     value={wifiSsid}
                     onChange={(e) => setWifiSsid(e.target.value)}
-                    placeholder="e.g. Workshop_Studio_5G"
-                    className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-3 py-1.5 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                    placeholder="e.g. Home_Network"
+                    className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3.5 py-2 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-mono text-text-secondary block mb-1">
+                    <label className="text-xs font-medium text-text-secondary block mb-1">
                       Password
                     </label>
                     <input
                       type="text"
                       value={wifiPassword}
                       onChange={(e) => setWifiPassword(e.target.value)}
-                      placeholder="WPA Password"
-                      className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-3 py-1.5 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                      placeholder="Network Password"
+                      className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3.5 py-2 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                      Encryption
+                    <label className="text-xs font-medium text-text-secondary block mb-1">
+                      Security Type
                     </label>
                     <select
                       value={wifiEncryption}
                       onChange={(e) => setWifiEncryption(e.target.value as any)}
-                      className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-2.5 py-1.5 text-sm font-mono text-text-primary focus:outline-none"
+                      className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3 py-2 text-sm text-text-primary focus:outline-none"
                     >
                       <option value="WPA">WPA / WPA2 / WPA3</option>
                       <option value="WEP">WEP</option>
-                      <option value="nopass">Open (No Password)</option>
+                      <option value="nopass">Open (No password)</option>
                     </select>
                   </div>
                 </div>
@@ -448,52 +440,50 @@ export function QrGeneratorView() {
             )}
 
             {contentType === "email" && (
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-3">
                 <div>
-                  <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                    Recipient Address
+                  <label className="text-xs font-medium text-text-secondary block mb-1">
+                    Recipient Email
                   </label>
                   <input
                     type="email"
                     value={emailTo}
                     onChange={(e) => setEmailTo(e.target.value)}
-                    placeholder="contact@modul.app"
-                    className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-3 py-1.5 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                    placeholder="name@example.com"
+                    className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3.5 py-2 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                    Subject Line (Optional)
+                  <label className="text-xs font-medium text-text-secondary block mb-1">
+                    Subject Line
                   </label>
                   <input
                     type="text"
                     value={emailSubject}
                     onChange={(e) => setEmailSubject(e.target.value)}
-                    placeholder="Media Inquiry"
-                    className="w-full bg-surface-subtle border border-border-hairline rounded-lg px-3 py-1.5 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
+                    placeholder="Message subject"
+                    className="w-full bg-surface-subtle border border-border-hairline rounded-xl px-3.5 py-2 text-sm font-mono text-text-primary focus:outline-none focus:ring-1 focus:ring-text-primary/20"
                   />
                 </div>
               </div>
             )}
           </div>
 
-          {/* 2. Precision Styling & Architecture Configuration */}
-          <div className="bg-surface rounded-xl p-4 border border-border-hairline flex flex-col gap-4">
+          {/* Appearance & Settings */}
+          <div className="bg-surface rounded-2xl p-5 border border-border-hairline flex flex-col gap-4 shadow-xs">
             <h3 className="text-xs font-mono font-medium text-text-secondary uppercase tracking-wider">
-              Engine Parameters & Architecture
+              Appearance & Settings
             </h3>
 
-            {/* Color Presets & Custom Pickers */}
+            {/* Colors */}
             <div className="flex flex-col gap-2">
-              <label className="text-[11px] font-mono text-text-secondary">
-                Palette Configuration
-              </label>
+              <label className="text-xs text-text-secondary">Palette Presets</label>
               <div className="flex flex-wrap gap-2 items-center">
                 {COLOR_PRESETS.map((p) => (
                   <button
                     key={p.id}
                     onClick={() => handleApplyPreset(p)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-surface-subtle border border-border-hairline text-xs font-mono text-text-primary hover:border-text-primary/30 transition-all"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle border border-border-hairline text-xs text-text-primary hover:border-text-primary/30 transition-all"
                   >
                     <span
                       className="w-3 h-3 rounded-full border border-black/20"
@@ -505,9 +495,9 @@ export function QrGeneratorView() {
 
                 <button
                   onClick={() => setTransparentBg(!transparentBg)}
-                  className={`px-2.5 py-1 rounded-md border text-xs font-mono transition-all ${
+                  className={`px-3 py-1.5 rounded-lg border text-xs transition-all ${
                     transparentBg
-                      ? "bg-signal-orange text-white border-signal-orange"
+                      ? "bg-signal-orange text-white border-signal-orange font-medium"
                       : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
                   }`}
                 >
@@ -515,19 +505,17 @@ export function QrGeneratorView() {
                 </button>
               </div>
 
-              {/* Custom Hex Pickers */}
+              {/* Custom Colors */}
               <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   <input
                     type="color"
                     value={fgColor}
                     onChange={(e) => setFgColor(e.target.value)}
-                    className="w-7 h-7 rounded border border-border-hairline cursor-pointer bg-transparent"
+                    className="w-8 h-8 rounded-lg border border-border-hairline cursor-pointer bg-transparent"
                   />
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-mono text-text-secondary">
-                      Foreground
-                    </span>
+                    <span className="text-[10px] text-text-secondary">Foreground</span>
                     <span className="text-xs font-mono font-semibold uppercase text-text-primary">
                       {fgColor}
                     </span>
@@ -535,17 +523,15 @@ export function QrGeneratorView() {
                 </div>
 
                 {!transparentBg && (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="color"
                       value={bgColor}
                       onChange={(e) => setBgColor(e.target.value)}
-                      className="w-7 h-7 rounded border border-border-hairline cursor-pointer bg-transparent"
+                      className="w-8 h-8 rounded-lg border border-border-hairline cursor-pointer bg-transparent"
                     />
                     <div className="flex flex-col">
-                      <span className="text-[10px] font-mono text-text-secondary">
-                        Background
-                      </span>
+                      <span className="text-[10px] text-text-secondary">Background</span>
                       <span className="text-xs font-mono font-semibold uppercase text-text-primary">
                         {bgColor}
                       </span>
@@ -555,17 +541,17 @@ export function QrGeneratorView() {
               </div>
             </div>
 
-            {/* Error Correction & Redundancy Level */}
+            {/* Error Correction Level */}
             <div className="flex flex-col gap-1.5 pt-2 border-t border-border-hairline">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-mono text-text-secondary">
-                  Error Correction Redundancy (ECC)
+                <label className="text-xs text-text-secondary">
+                  Error Correction Redundancy
                 </label>
-                <span className="text-[10px] font-mono text-text-secondary">
-                  {ecc === "L" && "Low (7% recovery)"}
-                  {ecc === "M" && "Medium (15% recovery)"}
-                  {ecc === "Q" && "Quality (25% recovery)"}
-                  {ecc === "H" && "High (30% max recovery)"}
+                <span className="text-[11px] font-mono text-text-secondary">
+                  {ecc === "L" && "7% damage recovery"}
+                  {ecc === "M" && "15% standard recovery"}
+                  {ecc === "Q" && "25% high recovery"}
+                  {ecc === "H" && "30% maximum recovery"}
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -573,7 +559,7 @@ export function QrGeneratorView() {
                   <button
                     key={level}
                     onClick={() => setEcc(level)}
-                    className={`py-1.5 text-xs font-mono font-medium rounded-md border transition-all ${
+                    className={`py-1.5 text-xs font-mono font-medium rounded-lg border transition-all ${
                       ecc === level
                         ? "bg-text-primary text-surface border-text-primary"
                         : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -585,18 +571,18 @@ export function QrGeneratorView() {
               </div>
             </div>
 
-            {/* Resolution Scale & Quiet Zone */}
+            {/* Size & Margin */}
             <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border-hairline">
               <div>
-                <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                  Raster Dimension
+                <label className="text-xs text-text-secondary block mb-1">
+                  Resolution
                 </label>
-                <div className="flex gap-1">
+                <div className="flex gap-1.5">
                   {[256, 512, 1024].map((s) => (
                     <button
                       key={s}
                       onClick={() => setSize(s)}
-                      className={`flex-1 py-1 text-xs font-mono rounded border transition-all ${
+                      className={`flex-1 py-1 text-xs font-mono rounded-lg border transition-all ${
                         size === s
                           ? "bg-text-primary text-surface border-text-primary font-medium"
                           : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -609,15 +595,15 @@ export function QrGeneratorView() {
               </div>
 
               <div>
-                <label className="text-[11px] font-mono text-text-secondary block mb-1">
-                  Quiet Zone (Border)
+                <label className="text-xs text-text-secondary block mb-1">
+                  Margin (Quiet Zone)
                 </label>
-                <div className="flex gap-1">
+                <div className="flex gap-1.5">
                   {[0, 1, 2, 4].map((m) => (
                     <button
                       key={m}
                       onClick={() => setMargin(m)}
-                      className={`flex-1 py-1 text-xs font-mono rounded border transition-all ${
+                      className={`flex-1 py-1 text-xs font-mono rounded-lg border transition-all ${
                         margin === m
                           ? "bg-text-primary text-surface border-text-primary font-medium"
                           : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -630,14 +616,14 @@ export function QrGeneratorView() {
               </div>
             </div>
 
-            {/* Swiss Brand Emblem Toggle */}
+            {/* Swiss Brand Emblem */}
             <div className="pt-2 border-t border-border-hairline flex items-center justify-between">
               <div>
                 <span className="text-xs font-medium text-text-primary block">
-                  Swiss "M" Center Emblem
+                  Center "M" Badge
                 </span>
-                <span className="text-[11px] font-mono text-text-secondary">
-                  Embeds industrial emblem (automatically locks ECC to High)
+                <span className="text-[11px] text-text-secondary">
+                  Embeds signature emblem (auto-enables High error recovery)
                 </span>
               </div>
               <button
@@ -648,7 +634,7 @@ export function QrGeneratorView() {
                 }`}
               >
                 <div
-                  className={`w-4 h-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                  className={`w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-200 ${
                     showCenterLogo ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -657,16 +643,16 @@ export function QrGeneratorView() {
           </div>
         </div>
 
-        {/* Right Output Bay (Live Preview & Export Options) */}
-        <div className="lg:col-span-5 flex flex-col gap-4 sticky top-24">
-          <div className="bg-surface rounded-xl p-5 border border-border-hairline flex flex-col items-center justify-center gap-4 shadow-sm">
-            {/* Live QR Stage */}
-            <div className="relative p-3 rounded-lg border border-border-hairline bg-surface-subtle flex items-center justify-center min-h-[280px] w-full">
+        {/* Right Column: Live Output Bay (order-1 on mobile so it sits at top, order-2 on lg) */}
+        <div className="lg:col-span-5 flex flex-col gap-4 order-1 lg:order-2 lg:sticky lg:top-24">
+          <div className="bg-surface rounded-2xl p-5 border border-border-hairline flex flex-col items-center justify-center gap-4 shadow-xs">
+            {/* Live QR Canvas Stage */}
+            <div className="relative p-4 rounded-xl border border-border-hairline bg-surface-subtle/60 flex items-center justify-center min-h-[260px] w-full">
               {qrDataUrl ? (
-                <div className="relative group max-w-[260px] aspect-square rounded overflow-hidden">
+                <div className="relative max-w-[240px] aspect-square rounded-lg overflow-hidden">
                   <img
                     src={qrDataUrl}
-                    alt="Generated QR Code"
+                    alt="QR Code"
                     className="w-full h-full object-contain"
                   />
                   {isGenerating && (
@@ -677,48 +663,20 @@ export function QrGeneratorView() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center text-text-secondary text-center p-6 gap-2">
-                  <QrCode className="w-12 h-12 opacity-30 stroke-1" />
-                  <p className="text-xs font-mono">Enter a valid URL or payload to render QR code.</p>
+                  <QrCode className="w-10 h-10 opacity-30 stroke-1" />
+                  <p className="text-xs text-text-secondary">Enter a link or text above to generate a QR code.</p>
                 </div>
               )}
             </div>
 
-            {/* Technical Readout Metric Strip */}
-            <div className="w-full grid grid-cols-3 gap-2 py-2 px-3 rounded-lg bg-surface-subtle border border-border-hairline text-center">
-              <div>
-                <span className="text-[9px] font-mono uppercase text-text-secondary block">
-                  Format
-                </span>
-                <span className="text-xs font-mono font-bold text-text-primary">
-                  {size}x{size}
-                </span>
-              </div>
-              <div className="border-x border-border-hairline">
-                <span className="text-[9px] font-mono uppercase text-text-secondary block">
-                  ECC Tier
-                </span>
-                <span className="text-xs font-mono font-bold text-signal-orange">
-                  {showCenterLogo ? "H (Emblem)" : ecc}
-                </span>
-              </div>
-              <div>
-                <span className="text-[9px] font-mono uppercase text-text-secondary block">
-                  Status
-                </span>
-                <span className="text-xs font-mono font-bold text-green-600 dark:text-green-400">
-                  Ready
-                </span>
-              </div>
-            </div>
-
-            {/* Primary Action Trigger Stack */}
+            {/* Action Buttons */}
             <div className="w-full flex flex-col gap-2">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={handleDownloadPng}
                   disabled={!qrDataUrl}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-text-primary text-surface font-medium text-xs hover:bg-text-primary/90 disabled:opacity-40 transition-colors shadow-sm"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-text-primary text-surface font-medium text-xs hover:bg-text-primary/90 disabled:opacity-40 transition-colors shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PNG</span>
@@ -728,7 +686,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleDownloadSvg}
                   disabled={!qrSvgString}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-hairline text-text-primary font-medium text-xs disabled:opacity-40 transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-primary font-medium text-xs disabled:opacity-40 transition-colors"
                 >
                   <FileCode className="w-3.5 h-3.5" />
                   <span>Download SVG</span>
@@ -740,12 +698,12 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleCopyImage}
                   disabled={!qrDataUrl}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-hairline text-text-secondary hover:text-text-primary font-mono text-xs transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
                 >
                   {copyFeedback === "image" ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-green-500" />
-                      <span>Copied Image!</span>
+                      <span>Copied!</span>
                     </>
                   ) : (
                     <>
@@ -759,7 +717,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleCopyPayload}
                   disabled={!activePayload}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-hairline text-text-secondary hover:text-text-primary font-mono text-xs transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
                 >
                   {copyFeedback === "text" ? (
                     <>
@@ -769,7 +727,7 @@ export function QrGeneratorView() {
                   ) : (
                     <>
                       <Clipboard className="w-3.5 h-3.5" />
-                      <span>Copy Payload</span>
+                      <span>Copy Link</span>
                     </>
                   )}
                 </button>
