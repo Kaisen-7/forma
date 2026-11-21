@@ -3,8 +3,11 @@ node_modules/
 .pnp
 .pnp.js
 
-# Testing
+# Testing & Coverage
 coverage/
+.coverage
+htmlcov/
+.pytest_cache/
 
 # Next.js build output
 .next/
@@ -24,15 +27,23 @@ venv/
 ENV/
 .venv/
 
-# Storage
+# Storage & Temporary Files
 storage_data/
+forma_storage/
+modul_storage/
+/tmp/forma_storage/
 /tmp/modul_storage/
 *.log
 
-# Misc & OS
-.DS_Store
-*.pem
+# Sensitive & Environment Files
+.env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+cookies.txt
+*.pem
+
+# Misc & OS
+.DS_Store
+Thumbs.db
