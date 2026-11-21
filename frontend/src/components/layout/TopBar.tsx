@@ -3,8 +3,8 @@
 import { ThemeToggle } from "./ThemeToggle";
 
 interface TopBarProps {
-  activeTab: "downloader" | "converter";
-  onTabChange: (tab: "downloader" | "converter") => void;
+  activeTab: "downloader" | "converter" | "qr";
+  onTabChange: (tab: "downloader" | "converter" | "qr") => void;
   activeQueueCount: number;
 }
 
@@ -55,6 +55,17 @@ export function TopBar({
               }`}
             >
               Converter
+            </button>
+            <button
+              type="button"
+              onClick={() => onTabChange("qr")}
+              className={`px-3.5 py-1 rounded text-sm font-medium transition-all ${
+                activeTab === "qr"
+                  ? "bg-surface text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.06)] border border-border-hairline/60"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              Link to QR
             </button>
           </nav>
         </div>

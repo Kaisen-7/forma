@@ -175,6 +175,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
       {probeData && (
         <MediaPreviewCard
           data={probeData}
+          url={url}
           onDownload={handleStartDownload}
           isDownloading={isDownloading}
           downloadProgress={downloadProgress}

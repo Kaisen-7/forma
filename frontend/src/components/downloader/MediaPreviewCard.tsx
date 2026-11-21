@@ -1,11 +1,14 @@
 "use client";
 
-import { Download, FileImage, Headphones, Loader2, Play } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, FileImage, Headphones, Loader2, Play, QrCode, X } from "lucide-react";
+import QRCode from "qrcode";
 import { formatDuration } from "@/lib/formats";
 import { ProbeData } from "@/types";
 
 interface MediaPreviewCardProps {
   data: ProbeData;
+  url?: string;
   onDownload: (mode?: "video_mp4" | "audio_mp3" | "photo") => void;
   isDownloading: boolean;
   downloadProgress: number;
@@ -15,6 +18,7 @@ interface MediaPreviewCardProps {
 
 export function MediaPreviewCard({
   data,
+  url,
   onDownload,
   isDownloading,
   downloadProgress,
@@ -22,8 +26,27 @@ export function MediaPreviewCard({
   statusMessage,
 }: MediaPreviewCardProps) {
   const activeMessage = downloadStatusMessage || statusMessage || "";
+  const [showQrModal, setShowQrModal] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
+
+  useEffect(() => {
+    if (showQrModal && (url || data.thumbnail_url)) {
+      const targetPayload = url || data.thumbnail_url || "";
+      QRCode.toDataURL(targetPayload, {
+        width: 256,
+        margin: 2,
+        color: {
+          dark: "#000000",
+          light: "#FFFFFF",
+        },
+      })
+        .then(setQrDataUrl)
+        .catch(() => setQrDataUrl(""));
+    }
+  }, [showQrModal, url, data.thumbnail_url]);
+
   return (
-    <section className="w-full bg-surface rounded-xl p-4 border border-border-hairline shadow-sm mb-6 transition-all">
+    <section className="w-full bg-surface rounded-xl p-4 border border-border-hairline shadow-sm mb-6 transition-all relative">
       <div className="flex flex-col md:flex-row gap-5">
         {/* Media Thumbnail Preview Bay */}
         <div className="relative w-full md:w-[320px] aspect-video rounded-lg overflow-hidden bg-text-primary shrink-0 group border border-border-hairline">
@@ -72,8 +95,19 @@ export function MediaPreviewCard({
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-1 text-text-secondary font-mono text-xs">
-                <span>LOSSLESS PARSED</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowQrModal(true)}
+                  title="Generate QR code for mobile scanning"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-subtle hover:bg-surface border border-border-hairline text-text-secondary hover:text-text-primary transition-colors text-[11px] font-mono"
+                >
+                  <QrCode className="w-3 h-3 text-signal-orange" />
+                  <span>QR Share</span>
+                </button>
+                <div className="flex items-center gap-1 text-text-secondary font-mono text-xs">
+                  <span>LOSSLESS PARSED</span>
+                </div>
               </div>
             </div>
 
@@ -189,6 +223,50 @@ export function MediaPreviewCard({
               className="h-full bg-signal-orange rounded-full transition-all duration-300"
               style={{ width: `${downloadProgress}%` }}
             />
+          </div>
+        </div>
+      )}
+      {/* QR Code Quick Share Modal */}
+      {showQrModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-surface rounded-xl p-5 border border-border-hairline shadow-xl max-w-xs w-full flex flex-col items-center gap-3 animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-full flex items-center justify-between pb-2 border-b border-border-hairline">
+              <span className="text-xs font-mono font-semibold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
+                <QrCode className="w-4 h-4 text-signal-orange" />
+                Mobile Pairing QR
+              </span>
+              <button
+                onClick={() => setShowQrModal(false)}
+                className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-subtle transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-3 bg-white rounded-lg border border-border-hairline/80 shadow-inner">
+              {qrDataUrl ? (
+                <img
+                  src={qrDataUrl}
+                  alt="QR Code"
+                  className="w-48 h-48 object-contain"
+                />
+              ) : (
+                <div className="w-48 h-48 flex items-center justify-center font-mono text-xs text-text-secondary">
+                  Generating...
+                </div>
+              )}
+            </div>
+
+            <p className="text-[11px] font-mono text-text-secondary text-center">
+              Scan with phone camera to open or stream directly on mobile.
+            </p>
+
+            <button
+              onClick={() => setShowQrModal(false)}
+              className="w-full py-1.5 rounded-lg bg-surface-subtle hover:bg-surface-container border border-border-hairline text-xs font-medium text-text-primary transition-colors"
+            >
+              Close
+            </button>
           </div>
         </div>
       )}
