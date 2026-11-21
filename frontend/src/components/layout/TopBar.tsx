@@ -20,10 +20,10 @@ export function TopBar({
         {/* Brand Lockup */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="w-6 h-6 rounded bg-signal-orange flex items-center justify-center text-white font-mono font-bold text-xs tracking-tighter shadow-xs">
-            M
+            F
           </div>
           <span className="font-semibold text-base sm:text-lg tracking-tight text-text-primary">
-            MODUL
+            FORMA
           </span>
         </div>
 

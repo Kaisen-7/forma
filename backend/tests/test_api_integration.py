@@ -79,14 +79,14 @@ async def test_jobs_status_and_download_flow():
         job_id = "job_test_e2e_valid"
         job_dir = storage_manager.get_job_dir(job_id)
         mock_file = job_dir / "sample_output.txt"
-        mock_file.write_text("MODUL lossless test content", encoding="utf-8")
+        mock_file.write_text("FORMA lossless test content", encoding="utf-8")
 
         job_state_manager.init_job(job_id, {"type": "test"})
         job_state_manager.complete_job(
             job_id,
             {
                 "filename": "sample_output.txt",
-                "size_bytes": len("MODUL lossless test content"),
+                "size_bytes": len("FORMA lossless test content"),
                 "download_url": f"/api/v1/jobs/{job_id}/download",
             },
         )
@@ -101,14 +101,14 @@ async def test_jobs_status_and_download_flow():
         # Check file download endpoint
         resp_dl = await client.get(f"/api/v1/jobs/{job_id}/download")
         assert resp_dl.status_code == 200
-        assert resp_dl.content == b"MODUL lossless test content"
+        assert resp_dl.content == b"FORMA lossless test content"
 
 
 @pytest.mark.asyncio
 async def test_convert_start_json_to_yaml():
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
-        sample_json = b'{"name": "MODUL", "status": "active"}'
+        sample_json = b'{"name": "FORMA", "status": "active"}'
         files = {
             "file": ("config.json", io.BytesIO(sample_json), "application/json")
         }

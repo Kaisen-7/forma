@@ -36,7 +36,7 @@ const COLOR_PRESETS: ColorPreset[] = [
 
 export function QrGeneratorView() {
   const [contentType, setContentType] = useState<ContentType>("url");
-  const [urlInput, setUrlInput] = useState("https://modul.app");
+  const [urlInput, setUrlInput] = useState("https://forma.app");
   const [textInput, setTextInput] = useState("");
 
   // WiFi fields
@@ -161,7 +161,7 @@ export function QrGeneratorView() {
 
           ctx.drawImage(img, 0, 0);
 
-          // Draw Swiss "M" Logo badge in center
+          // Draw Swiss "F" Logo badge in center
           const logoSize = Math.floor(size * 0.22);
           const logoX = (size - logoSize) / 2;
           const logoY = (size - logoSize) / 2;
@@ -179,12 +179,12 @@ export function QrGeneratorView() {
           ctx.roundRect(logoX, logoY, logoSize, logoSize, radius);
           ctx.fill();
 
-          // Draw "M" glyph
+          // Draw "F" glyph
           ctx.fillStyle = "#FFFFFF";
           ctx.font = `bold ${Math.floor(logoSize * 0.6)}px monospace`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText("M", size / 2, size / 2 + 1);
+          ctx.fillText("F", size / 2, size / 2 + 1);
 
           setQrDataUrl(canvas.toDataURL("image/png"));
           setIsGenerating(false);
@@ -371,7 +371,7 @@ export function QrGeneratorView() {
                 </div>
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   <span className="text-[11px] text-text-secondary py-0.5">Presets:</span>
-                  {["https://modul.app", "https://youtube.com", "https://github.com"].map((preset) => (
+                  {["https://forma.app", "https://youtube.com", "https://github.com"].map((preset) => (
                     <button
                       key={preset}
                       onClick={() => setUrlInput(preset)}
@@ -620,10 +620,10 @@ export function QrGeneratorView() {
             <div className="pt-2 border-t border-border-hairline flex items-center justify-between">
               <div>
                 <span className="text-xs font-medium text-text-primary block">
-                  Center "M" Badge
+                  Center "F" Badge
                 </span>
                 <span className="text-[11px] text-text-secondary">
-                  Embeds signature emblem (auto-enables High error recovery)
+                  Embeds signature FORMA emblem (auto-enables High error recovery)
                 </span>
               </div>
               <button

@@ -1,4 +1,4 @@
-# MODUL — All-in-One Media Downloader & Universal File Converter
+FORMA — All-in-One Media Downloader, Universal File Converter & QR Utility
 
 > **Swiss Industrial Utility** for downloading media from 1,000+ sources and batch-converting files across video, audio, image, document, and archive formats.
 
@@ -65,6 +65,7 @@ docker compose up --build
 ```
 
 Setelah container berjalan:
+
 - **Frontend App:** [http://localhost:3000](http://localhost:3000)
 - **Backend API & Swagger Docs:** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **Healthcheck:** [http://localhost:8000/health](http://localhost:8000/health)
@@ -74,6 +75,7 @@ Setelah container berjalan:
 ## 4. Pengembangan Lokal (Tanpa Docker)
 
 ### Backend (Python 3.11+)
+
 ```bash
 cd backend
 
@@ -87,12 +89,14 @@ uvicorn app.main:app --reload --port 8000
 ```
 
 Jalankan pengujian unit test keamanan dan registry:
+
 ```bash
 cd backend
 uv run pytest
 ```
 
 ### Frontend (Next.js 15)
+
 ```bash
 cd frontend
 
@@ -109,25 +113,25 @@ Buka [http://localhost:3000](http://localhost:3000) di browser.
 
 ## 5. Ringkasan API Endpoints
 
-| Method | Endpoint | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/health` | Diagnostic status server & version |
-| `POST` | `/api/v1/download/probe` | Mengambil metadata URL tanpa unduh penuh |
-| `POST` | `/api/v1/download/start` | Enqueue download video/audio/photo |
-| `POST` | `/api/v1/convert/start` | Upload file (multipart) & enqueue konversi |
-| `GET` | `/api/v1/jobs/{job_id}` | Polling status real-time & progres job |
-| `GET` | `/api/v1/files/{job_id}` | Unduh file output hasil konversi/download |
-| `DELETE` | `/api/v1/jobs/{job_id}` | Batalkan job & hapus file sementara |
+| Method     | Endpoint                   | Deskripsi                                  |
+| :--------- | :------------------------- | :----------------------------------------- |
+| `GET`    | `/health`                | Diagnostic status server & version         |
+| `POST`   | `/api/v1/download/probe` | Mengambil metadata URL tanpa unduh penuh   |
+| `POST`   | `/api/v1/download/start` | Enqueue download video/audio/photo         |
+| `POST`   | `/api/v1/convert/start`  | Upload file (multipart) & enqueue konversi |
+| `GET`    | `/api/v1/jobs/{job_id}`  | Polling status real-time & progres job     |
+| `GET`    | `/api/v1/files/{job_id}` | Unduh file output hasil konversi/download  |
+| `DELETE` | `/api/v1/jobs/{job_id}`  | Batalkan job & hapus file sementara        |
 
 ---
 
 ## 6. Konfigurasi Produksi (.env)
 
-| Variabel | Default | Keterangan |
-| :--- | :--- | :--- |
-| `REDIS_URL` | `redis://redis:6379/0` | URL koneksi Redis message broker |
-| `STORAGE_DIR` | `/tmp/modul_storage` | Direktori penyimpanan file sementara |
-| `MAX_FILE_SIZE_MB` | `500` | Batas maksimum ukuran file upload |
-| `FILE_TTL_SECONDS` | `1800` | Umur simpan file sebelum dihapus (30 menit) |
-| `YTDLP_PROXY_URL` | *(Opsional)* | Proxy HTTP/SOCKS5 untuk yt-dlp jika diblokir |
-| `YTDLP_COOKIES_FILE` | *(Opsional)* | Path file `cookies.txt` untuk otentikasi situs |
+| Variabel               | Default                  | Keterangan                                       |
+| :--------------------- | :----------------------- | :----------------------------------------------- |
+| `REDIS_URL`          | `redis://redis:6379/0` | URL koneksi Redis message broker                 |
+| `STORAGE_DIR`        | `/tmp/modul_storage`   | Direktori penyimpanan file sementara             |
+| `MAX_FILE_SIZE_MB`   | `500`                  | Batas maksimum ukuran file upload                |
+| `FILE_TTL_SECONDS`   | `1800`                 | Umur simpan file sebelum dihapus (30 menit)      |
+| `YTDLP_PROXY_URL`    | *(Opsional)*           | Proxy HTTP/SOCKS5 untuk yt-dlp jika diblokir     |
+| `YTDLP_COOKIES_FILE` | *(Opsional)*           | Path file `cookies.txt` untuk otentikasi situs |

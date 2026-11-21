@@ -20,14 +20,14 @@ async def lifespan(app: FastAPI):
     # Startup: ensure storage directory is initialized and perform initial cleanup
     storage_manager.base_dir.mkdir(parents=True, exist_ok=True)
     cleaned = storage_manager.cleanup_expired_jobs()
-    logger.info(f"MODUL Backend online. Initialized storage at {storage_manager.base_dir}. Cleaned {cleaned} expired jobs.")
+    logger.info(f"FORMA Backend online. Initialized storage at {storage_manager.base_dir}. Cleaned {cleaned} expired jobs.")
     yield
     # Shutdown
-    logger.info("MODUL Backend shutting down.")
+    logger.info("FORMA Backend shutting down.")
 
 
 app = FastAPI(
-    title="MODUL Media & File Utility API",
+    title="FORMA Media & File Utility API",
     description="High-performance, utility-first media downloader and universal file converter backend.",
     version="2.4.0",
     lifespan=lifespan,
@@ -47,7 +47,7 @@ app.add_middleware(
 async def health_check():
     return {
         "status": "ok",
-        "service": "MODUL Backend Engine",
+        "service": "FORMA Backend Engine",
         "version": "2.4.0",
         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
