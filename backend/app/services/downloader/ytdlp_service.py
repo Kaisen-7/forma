@@ -214,4 +214,55 @@ class YtDlpService:
         return candidates[0]
 
 
+    def search_youtube(self, query: str, limit: int = 10) -> List[Dict[str, Any]]:
+        """
+        Perform fast flat search on YouTube using yt-dlp's ytsearch extractor.
+        """
+        opts = self._get_base_opts()
+        opts["extract_flat"] = True
+        opts["skip_download"] = True
+
+        clean_limit = max(1, min(limit, 25))
+        search_query = f"ytsearch{clean_limit}:{query.strip()}"
+
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            try:
+                info = ydl.extract_info(search_query, download=False)
+            except Exception as e:
+                logger.error(f"YouTube search failed for query '{query}': {e}")
+                raise ValueError(f"Failed to search YouTube: {str(e)}")
+
+        if not info or "entries" not in info:
+            return []
+
+        results = []
+        for entry in info.get("entries", []):
+            if not entry:
+                continue
+            video_id = entry.get("id") or ""
+            title = entry.get("title", "Untitled")
+            uploader = entry.get("uploader") or entry.get("channel") or "Unknown"
+            duration = entry.get("duration")
+            url = entry.get("url") or f"https://www.youtube.com/watch?v={video_id}"
+
+            # Extract thumbnail
+            thumbnail = entry.get("thumbnail")
+            if not thumbnail and entry.get("thumbnails"):
+                thumbnail = entry["thumbnails"][-1].get("url")
+            if not thumbnail and video_id:
+                thumbnail = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+
+            results.append({
+                "id": video_id,
+                "title": title,
+                "uploader": uploader,
+                "duration_seconds": duration,
+                "thumbnail_url": thumbnail,
+                "url": url,
+                "view_count": entry.get("view_count"),
+            })
+
+        return results
+
+
 ytdlp_service = YtDlpService()

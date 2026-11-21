@@ -6,11 +6,12 @@ import {
   ChevronRight,
   Search,
 } from "lucide-react";
-import { getFileDownloadUrl, getJobStatus, probeMedia, startDownload } from "@/lib/api";
+import { getFileDownloadUrl, getJobStatus, probeMedia, searchYouTube, startDownload } from "@/lib/api";
 import { detectPlatform, getAllCategories, getAllPlatforms } from "@/lib/platforms";
-import { ProbeData } from "@/types";
+import { ProbeData, SearchItem } from "@/types";
 import { FormatConfigStrip } from "./FormatConfigStrip";
 import { MediaPreviewCard } from "./MediaPreviewCard";
+import { SearchResultsTray } from "./SearchResultsTray";
 import { UrlInputBar } from "./UrlInputBar";
 
 interface DownloaderViewProps {
@@ -26,6 +27,12 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [isProbing, setIsProbing] = useState(false);
   const [probeData, setProbeData] = useState<ProbeData | null>(null);
   const [probeError, setProbeError] = useState<string | null>(null);
+
+  // Search state
+  const [searchResults, setSearchResults] = useState<SearchItem[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [activeSearchQuery, setActiveSearchQuery] = useState("");
+  const [activeDownloadingUrl, setActiveDownloadingUrl] = useState<string | null>(null);
 
   const [isDownloading, setIsDownloading] = useState(false);
   const [downloadJobId, setDownloadJobId] = useState<string | null>(null);
@@ -51,14 +58,15 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     }
   }, [url]);
 
-  const handleFetch = async () => {
-    if (!url.trim()) return;
+  const handleFetch = async (overrideUrl?: string) => {
+    const targetUrl = (overrideUrl || url).trim();
+    if (!targetUrl) return;
     setIsProbing(true);
     setProbeError(null);
     setProbeData(null);
 
     try {
-      const data = await probeMedia(url.trim());
+      const data = await probeMedia(targetUrl);
       setProbeData(data);
       if (data.available_qualities && data.available_qualities.length > 0) {
         setQuality(data.available_qualities[0]);
@@ -70,15 +78,38 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     }
   };
 
-  const handleStartDownload = async (requestedMode?: "video_mp4" | "audio_mp3" | "photo") => {
+  const handleSearch = async (query: string) => {
+    if (!query.trim()) return;
+    setIsSearching(true);
+    setProbeError(null);
+    setActiveSearchQuery(query.trim());
+
+    try {
+      const res = await searchYouTube(query.trim(), 10);
+      setSearchResults(res.results || []);
+    } catch (err: any) {
+      setProbeError(err.message || "Failed to search YouTube.");
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleStartDownload = async (
+    requestedMode?: "video_mp4" | "audio_mp3" | "photo",
+    overrideUrl?: string
+  ) => {
     const activeMode = requestedMode || mode;
+    const targetUrl = (overrideUrl || url).trim();
+    if (!targetUrl) return;
+
     setIsDownloading(true);
     setDownloadProgress(5);
     setDownloadStatusMessage("Initiating retrieval pipeline...");
 
     try {
       const { job_id } = await startDownload(
-        url.trim(),
+        targetUrl,
         activeMode,
         quality,
         audioBitrate
@@ -95,6 +126,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           if (status.status === "completed") {
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsDownloading(false);
+            setActiveDownloadingUrl(null);
             if (status.result?.download_url) {
               const fullUrl = getFileDownloadUrl(status.result.download_url);
               window.open(fullUrl, "_blank");
@@ -102,18 +134,36 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           } else if (status.status === "failed") {
             if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
             setIsDownloading(false);
+            setActiveDownloadingUrl(null);
             setProbeError(status.error || "Retrieval job failed.");
           }
-        } catch (e: any) {
+        } catch {
           if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
           setIsDownloading(false);
+          setActiveDownloadingUrl(null);
           setProbeError("Failed to poll retrieval status.");
         }
       }, 1000);
     } catch (err: any) {
       setIsDownloading(false);
+      setActiveDownloadingUrl(null);
       setProbeError(err.message || "Could not initiate download job.");
     }
+  };
+
+  const handleDirectDownloadFromSearch = async (
+    targetUrl: string,
+    targetMode: "video_mp4" | "audio_mp3"
+  ) => {
+    setActiveDownloadingUrl(targetUrl);
+    setUrl(targetUrl);
+    setMode(targetMode);
+    await handleStartDownload(targetMode, targetUrl);
+  };
+
+  const handleInspectSearchResult = (targetUrl: string) => {
+    setUrl(targetUrl);
+    handleFetch(targetUrl);
   };
 
   useEffect(() => {
@@ -139,13 +189,29 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
 
   return (
     <div className="flex flex-col gap-6 w-full max-w-4xl mx-auto py-2">
-      {/* Search Input Dock */}
+      {/* Search & URL Input Dock */}
       <UrlInputBar
         url={url}
         onUrlChange={setUrl}
-        onFetch={handleFetch}
+        onFetch={() => handleFetch()}
+        onSearch={handleSearch}
         isLoading={isProbing}
+        isSearching={isSearching}
       />
+
+      {/* YouTube Search Results Tray */}
+      {searchResults.length > 0 && (
+        <SearchResultsTray
+          results={searchResults}
+          query={activeSearchQuery}
+          onDirectDownload={handleDirectDownloadFromSearch}
+          onInspect={handleInspectSearchResult}
+          onClear={() => setSearchResults([])}
+          activeDownloadingUrl={activeDownloadingUrl}
+          isDownloading={isDownloading}
+          downloadProgress={downloadProgress}
+        />
+      )}
 
       {/* Format Configuration Strip */}
       <FormatConfigStrip

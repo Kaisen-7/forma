@@ -33,6 +33,22 @@ export interface PlatformCategory {
   platforms: PlatformInfo[];
 }
 
+export interface SearchItem {
+  id: string;
+  title: string;
+  uploader: string;
+  duration_seconds?: number | null;
+  thumbnail_url?: string | null;
+  url: string;
+  view_count?: number | null;
+}
+
+export interface SearchResponse {
+  query: string;
+  count: number;
+  results: SearchItem[];
+}
+
 export interface JobResult {
   filename: string;
   size_bytes: number;

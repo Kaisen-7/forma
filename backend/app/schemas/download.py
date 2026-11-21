@@ -39,3 +39,20 @@ class PlatformDetectRequest(BaseModel):
 class PlatformDetectResponse(BaseModel):
     matched: bool
     platform: Optional[Dict[str, Any]] = None
+
+
+class SearchItem(BaseModel):
+    id: str = Field(..., description="YouTube video ID")
+    title: str = Field(..., description="Video title")
+    uploader: str = Field("Unknown", description="Channel / Creator name")
+    duration_seconds: Optional[int] = Field(None, description="Video duration in seconds")
+    thumbnail_url: Optional[str] = Field(None, description="Video thumbnail image URL")
+    url: str = Field(..., description="Canonical YouTube video URL")
+    view_count: Optional[int] = Field(None, description="View count if available")
+
+
+class SearchResponse(BaseModel):
+    query: str
+    count: int
+    results: List[SearchItem] = Field(default_factory=list)
+

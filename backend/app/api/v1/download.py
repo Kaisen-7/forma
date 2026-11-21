@@ -1,6 +1,6 @@
 import uuid
 from typing import Any, Dict, List
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 
 from app.core.security import validate_safe_url
 from app.core.storage import job_state_manager
@@ -11,12 +11,31 @@ from app.schemas.download import (
     PlatformDetectResponse,
     ProbeRequest,
     ProbeResponse,
+    SearchResponse,
 )
 from app.services.downloader.platform_detector import platform_detector
 from app.services.downloader.ytdlp_service import ytdlp_service
 from app.workers.tasks import dispatch_async_job, download_media_task
 
 router = APIRouter(prefix="/download", tags=["Downloader"])
+
+
+@router.get("/search", response_model=SearchResponse)
+async def search_youtube_media(
+    query: str = Query(..., min_length=1, max_length=200, description="Search keyword for YouTube"),
+    limit: int = Query(10, ge=1, le=25, description="Maximum number of search results"),
+):
+    """
+    Search YouTube videos and music tracks by keyword using yt-dlp flat extractor.
+    """
+    try:
+        results = ytdlp_service.search_youtube(query=query, limit=limit)
+        return SearchResponse(query=query, count=len(results), results=results)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"YouTube search error: {str(e)}",
+        )
 
 
 @router.get("/platforms", response_model=List[Dict[str, Any]])

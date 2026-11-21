@@ -1,7 +1,25 @@
-import { JobResponse, ProbeData } from "@/types";
+import { JobResponse, ProbeData, SearchResponse } from "@/types";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+export async function searchYouTube(
+  query: string,
+  limit: number = 10
+): Promise<SearchResponse> {
+  const params = new URLSearchParams({
+    query: query.trim(),
+    limit: String(limit),
+  });
+
+  const res = await fetch(`${API_BASE}/download/search?${params.toString()}`);
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}));
+    throw new Error(errorData.detail || `Search failed with status ${res.status}`);
+  }
+
+  return res.json();
+}
 
 export async function probeMedia(url: string): Promise<ProbeData> {
   const res = await fetch(`${API_BASE}/download/probe`, {
