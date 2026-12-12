@@ -62,10 +62,13 @@ class YtDlpService:
             "fragment_retries": 10,
             "skip_unavailable_fragments": True,
             # Extractor client speed optimization (Android/iOS clients bypass SABR web throttling)
+            # NOTE: do not add player_skip webpage/configs here; with
+            # yt-dlp 2026.12 it crashes extraction with
+            # "cannot access local variable 'new_player_ytcfg'"
+            # (verified live on Vercel 2026-12-12, probe + download).
             "extractor_args": {
                 "youtube": {
-                    "player_client": ["android", "ios", "mweb", "web"],
-                    "player_skip": ["webpage", "configs"],
+                    "player_client": ["tv", "mweb", "web"],
                 }
             },
         }
