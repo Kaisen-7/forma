@@ -5,11 +5,6 @@ from pathlib import Path
 from urllib.parse import urlparse
 import mimetypes
 
-try:
-    import magic  # python-magic
-except ImportError:
-    magic = None
-
 
 def is_ip_restricted(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     """
@@ -99,8 +94,8 @@ def sanitize_filename(filename: str) -> str:
     if not filename:
         return "unnamed_file"
 
-    # Strip directory paths
-    base_name = Path(filename).name
+    # Strip directory paths (handle both POSIX '/' and Windows '\' separators)
+    base_name = Path(filename.replace("\\", "/")).name
 
     # Replace forbidden chars with underscore
     sanitized = re.sub(r'[\\/*?:"<>|]', "_", base_name)
@@ -140,8 +135,12 @@ def sniff_mime_type(file_path: Path | str) -> str:
     if not path.exists():
         return "application/octet-stream"
 
-    if magic:
+    from app.core.config import settings
+
+    if not settings.LITE_MODE:
         try:
+            import magic  # python-magic
+
             detected = magic.from_file(str(path), mime=True)
             if detected:
                 return detected

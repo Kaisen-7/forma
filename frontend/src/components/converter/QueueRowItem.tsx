@@ -9,6 +9,7 @@ import {
   FileText,
   Film,
   Image as ImageIcon,
+  Loader2,
   Music,
   Presentation,
   Table,
@@ -62,13 +63,10 @@ export function QueueRowItem({
 
   return (
     <div className="relative flex flex-col sm:flex-row sm:items-center justify-between p-3.5 sm:p-4 gap-3 transition-colors hover:bg-surface-subtle/40">
-      {/* Top Progress Bar when in progress */}
+      {/* Top Indeterminate Progress Bar when in progress */}
       {isConverting && (
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-surface-subtle overflow-hidden">
-          <div
-            className="h-full bg-signal-orange transition-all duration-300"
-            style={{ width: `${item.progress}%` }}
-          />
+          <div className="h-full w-1/2 bg-signal-orange animate-pulse" />
         </div>
       )}
 
@@ -102,14 +100,18 @@ export function QueueRowItem({
           <select
             value={item.targetFormat}
             onChange={(e) => onTargetFormatChange(item.id, e.target.value)}
-            disabled={item.status !== "pending"}
+            disabled={item.status !== "pending" || item.availableTargets.length === 0}
             className="appearance-none bg-surface-subtle border border-border-hairline rounded-lg pl-3 pr-7 py-1 font-mono text-xs text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {item.availableTargets.map((t) => (
-              <option key={t} value={t}>
-                {t.toUpperCase()}
-              </option>
-            ))}
+            {item.availableTargets.length === 0 ? (
+              <option value="">N/A</option>
+            ) : (
+              item.availableTargets.map((t) => (
+                <option key={t} value={t}>
+                  {t.toUpperCase()}
+                </option>
+              ))
+            )}
           </select>
           <ChevronDown className="w-3.5 h-3.5 text-text-secondary absolute right-2 pointer-events-none" />
         </div>
@@ -136,13 +138,14 @@ export function QueueRowItem({
 
         {isConverting && (
           <>
-            <span className="font-mono text-xs text-signal-orange font-medium truncate max-w-[140px]">
-              {item.progress}% · {item.statusText || "Processing"}
+            <span className="flex items-center gap-1.5 font-mono text-xs text-signal-orange font-medium truncate max-w-[140px]">
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              <span>{item.statusText || "Converting..."}</span>
             </span>
             <button
               type="button"
               onClick={() => onRemove(item.id)}
-              title="Cancel"
+              title="Remove"
               className="w-7 h-7 rounded-lg bg-surface-subtle border border-border-hairline hover:bg-surface-elevated text-text-secondary hover:text-text-primary flex items-center justify-center transition-colors"
             >
               <X className="w-3.5 h-3.5" />

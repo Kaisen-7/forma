@@ -55,6 +55,27 @@ export const COMPATIBILITY_MAP: Record<string, string[]> = {
   "3d_cad": ["obj", "stl", "gltf", "glb", "dae"],
 };
 
+export const LITE_MAX_UPLOAD_MB = 4;
+export const LITE_MAX_UPLOAD_BYTES = LITE_MAX_UPLOAD_MB * 1024 * 1024;
+
+export const LITE_INPUT_FORMATS: Record<string, Set<string>> = {
+  image: new Set(["png", "jpg", "webp", "bmp", "tiff", "ico", "gif", "heic"]),
+  data: new Set(["json", "yaml", "toml", "csv", "tsv", "txt", "md"]),
+  archive: new Set(["zip", "tar", "tar.gz"]),
+  font: new Set(["ttf", "otf", "woff", "woff2"]),
+  audio: new Set(["mp3", "wav", "flac", "ogg", "m4a", "aac"]),
+  video: new Set(["mp4", "mov", "webm", "mkv"]),
+};
+
+export const LITE_COMPATIBILITY_MAP: Record<string, string[]> = {
+  image: ["png", "jpg", "webp", "bmp", "tiff", "ico", "gif", "pdf"],
+  data: ["json", "yaml", "toml", "csv", "tsv", "txt", "md", "html"],
+  archive: ["zip", "tar", "tar.gz"],
+  font: ["ttf", "otf", "woff", "woff2"],
+  audio: ["mp3", "wav", "flac", "ogg", "m4a", "aac"],
+  video: ["mp4", "webm", "gif", "mp3", "wav", "flac", "ogg", "m4a", "aac"],
+};
+
 export const SPREADSHEET_EXTS = new Set(["xlsx", "xls", "ods", "csv", "tsv", "numbers"]);
 export const DATA_CONFIG_EXTS = new Set(["json", "yaml", "yml", "sql", "toml", "xml"]);
 
@@ -65,16 +86,25 @@ export function normalizeExtension(ext: string): string {
   if (clean === "htm") return "html";
   if (clean === "tgz") return "tar.gz";
   if (clean === "tif") return "tiff";
+  if (clean === "heif") return "heic";
   if (clean === "aif") return "aiff";
   return clean;
 }
 
-export function getFileCategory(filename: string): string {
-  const parts = filename.split(".");
-  if (parts.length < 2) return "unknown";
-  const ext = normalizeExtension(parts.pop() || "");
+export function extractExtension(filenameOrExt: string): string {
+  const lower = filenameOrExt.toLowerCase().trim();
+  if (lower.endsWith(".tar.gz") || lower === "tar.gz") return "tar.gz";
+  if (lower.endsWith(".tgz") || lower === "tgz") return "tar.gz";
+  const parts = lower.split(".");
+  return normalizeExtension(parts.length > 1 ? parts.pop() || "" : lower);
+}
 
-  const meta = FORMAT_MAP.get(ext);
+export function getFileCategory(filename: string): string {
+  if (!filename.includes(".")) return "unknown";
+  const ext = extractExtension(filename);
+  const lookupExt = ext === "tar.gz" ? "gz" : ext;
+
+  const meta = FORMAT_MAP.get(lookupExt);
   if (meta) {
     return meta.category;
   }
@@ -82,9 +112,9 @@ export function getFileCategory(filename: string): string {
 }
 
 export function getFormatInfo(filenameOrExt: string): FormatMeta | undefined {
-  const parts = filenameOrExt.split(".");
-  const ext = normalizeExtension(parts.length > 1 ? parts.pop() || "" : filenameOrExt);
-  return FORMAT_MAP.get(ext);
+  const ext = extractExtension(filenameOrExt);
+  const lookupExt = ext === "tar.gz" ? "gz" : ext;
+  return FORMAT_MAP.get(lookupExt);
 }
 
 export function getCategoryLabel(categoryId: string): string {
@@ -96,10 +126,23 @@ export function getRecommendedEngine(filenameOrExt: string): string[] {
   return info?.recommended_engine || [];
 }
 
+export function getLiteTargetsForFile(filename: string): string[] {
+  if (!filename.includes(".")) return [];
+  const ext = extractExtension(filename);
+
+  for (const [cat, exts] of Object.entries(LITE_INPUT_FORMATS)) {
+    if (exts.has(ext)) {
+      return (LITE_COMPATIBILITY_MAP[cat] || []).filter(
+        (t) => normalizeExtension(t) !== ext
+      );
+    }
+  }
+  return [];
+}
+
 export function getAvailableTargetsForFile(filename: string): string[] {
-  const parts = filename.split(".");
-  if (parts.length < 2) return [];
-  const ext = normalizeExtension(parts.pop() || "");
+  if (!filename.includes(".")) return [];
+  const ext = extractExtension(filename);
   const cat = getFileCategory(filename);
 
   if (cat === "unknown") return [];

@@ -72,13 +72,13 @@ export function FileDropzone({ onFilesSelected }: FileDropzoneProps) {
               Drop files here or click to browse
             </span>
             <span className="text-xs text-text-secondary">
-              Upload single or multiple files for fast parallel conversion
+              Upload files for instant synchronous conversion (Vercel Lite)
             </span>
           </div>
 
           {/* Clean Category Summary Pill Row */}
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2 max-w-lg">
-            {["Images", "Videos", "Audio", "Documents", "Spreadsheets", "Archives", "3D & Fonts"].map((cat) => (
+            {["Images", "Data & Text", "Audio", "Video", "ZIP / TAR", "Fonts"].map((cat) => (
               <span
                 key={cat}
                 className="font-mono text-[10px] uppercase px-2 py-0.5 rounded-md bg-surface-subtle border border-border-hairline text-text-secondary"
@@ -89,7 +89,7 @@ export function FileDropzone({ onFilesSelected }: FileDropzoneProps) {
           </div>
 
           <span className="text-[11px] font-mono text-text-secondary/70 pt-1">
-            90+ formats supported · Up to 500 MB per file
+            Vercel Lite · Max 4 MB per file (Use Docker Full for Docs/Ebooks/CAD/7z)
           </span>
         </div>
       </div>

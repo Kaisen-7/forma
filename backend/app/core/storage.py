@@ -5,7 +5,6 @@ import shutil
 import time
 from pathlib import Path
 from typing import Any, Dict, Optional
-import redis
 
 from app.core.config import settings
 
@@ -19,7 +18,8 @@ class StorageManager:
 
     def __init__(self, base_dir: Optional[str] = None):
         self.base_dir = Path(base_dir or settings.STORAGE_DIR)
-        self.base_dir.mkdir(parents=True, exist_ok=True)
+        if not settings.LITE_MODE:
+            self.base_dir.mkdir(parents=True, exist_ok=True)
 
     def get_job_dir(self, job_id: str, create: bool = True) -> Path:
         """
@@ -92,12 +92,15 @@ class JobStateManager:
     """
 
     def __init__(self):
-        self._redis_client: Optional[redis.Redis] = None
+        self._redis_client: Optional[Any] = None
         self._memory_store: Dict[str, Dict[str, Any]] = {}
-        self._init_redis()
+        if not settings.LITE_MODE:
+            self._init_redis()
 
     def _init_redis(self):
         try:
+            import redis
+
             client = redis.from_url(settings.REDIS_URL, decode_responses=True, socket_connect_timeout=2)
             client.ping()
             self._redis_client = client
@@ -106,7 +109,9 @@ class JobStateManager:
             self._redis_client = None
             logger.warning(f"Redis unavailable, using local memory state fallback: {e}")
 
-    def get_redis(self) -> Optional[redis.Redis]:
+    def get_redis(self) -> Optional[Any]:
+        if settings.LITE_MODE:
+            return None
         if self._redis_client is None:
             self._init_redis()
         return self._redis_client

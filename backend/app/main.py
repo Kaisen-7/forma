@@ -6,7 +6,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.storage import storage_manager
 
 logging.basicConfig(
     level=logging.INFO,
@@ -17,10 +16,17 @@ logger = logging.getLogger("modul")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: ensure storage directory is initialized and perform initial cleanup
-    storage_manager.base_dir.mkdir(parents=True, exist_ok=True)
-    cleaned = storage_manager.cleanup_expired_jobs()
-    logger.info(f"FORMA Backend online. Initialized storage at {storage_manager.base_dir}. Cleaned {cleaned} expired jobs.")
+    if settings.LITE_MODE:
+        logger.info("FORMA Backend online in Vercel Lite mode (ephemeral per-request storage).")
+    else:
+        from app.core.storage import storage_manager
+
+        # Startup: ensure storage directory is initialized and perform initial cleanup
+        storage_manager.base_dir.mkdir(parents=True, exist_ok=True)
+        cleaned = storage_manager.cleanup_expired_jobs()
+        logger.info(
+            f"FORMA Backend online. Initialized storage at {storage_manager.base_dir}. Cleaned {cleaned} expired jobs."
+        )
     yield
     # Shutdown
     logger.info("FORMA Backend shutting down.")
@@ -40,6 +46,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 # Healthcheck endpoint
@@ -49,6 +56,7 @@ async def health_check():
         "status": "ok",
         "service": "FORMA Backend Engine",
         "version": "2.4.0",
+        "mode": "lite" if settings.LITE_MODE else "full",
         "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
     }
 

@@ -2,6 +2,7 @@ import io
 import pytest
 from httpx import ASGITransport, AsyncClient
 
+from app.core.config import settings
 from app.core.storage import job_state_manager, storage_manager
 from app.main import app
 
@@ -67,6 +68,7 @@ async def test_download_probe_ssrf_rejection():
         assert any(k in detail for k in ["forbidden", "private", "blocked", "loopback"])
 
 
+@pytest.mark.skipif(settings.LITE_MODE, reason="Async job endpoints disabled in Vercel Lite mode")
 @pytest.mark.asyncio
 async def test_jobs_status_and_download_flow():
     transport = ASGITransport(app=app)
@@ -104,6 +106,7 @@ async def test_jobs_status_and_download_flow():
         assert resp_dl.content == b"FORMA lossless test content"
 
 
+@pytest.mark.skipif(settings.LITE_MODE, reason="Async convert/start endpoint disabled in Vercel Lite mode")
 @pytest.mark.asyncio
 async def test_convert_start_json_to_yaml():
     transport = ASGITransport(app=app)

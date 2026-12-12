@@ -82,16 +82,20 @@ export function ConversionQueueList({
               <option value="" disabled>
                 Select target...
               </option>
-              <option value="pdf">PDF (Documents & Images)</option>
+              <option value="png">PNG (Images)</option>
+              <option value="jpg">JPG (Images)</option>
               <option value="webp">WEBP (Images)</option>
-              <option value="mp4">MP4 (Videos)</option>
+              <option value="pdf">PDF (Images)</option>
+              <option value="mp4">MP4 (Video)</option>
               <option value="mp3">MP3 (Audio)</option>
-              <option value="xlsx">XLSX (Spreadsheets)</option>
               <option value="json">JSON (Data)</option>
+              <option value="yaml">YAML (Data)</option>
+              <option value="toml">TOML (Data)</option>
+              <option value="csv">CSV (Data)</option>
+              <option value="html">HTML (Data/Text)</option>
               <option value="zip">ZIP (Archive)</option>
+              <option value="tar.gz">TAR.GZ (Archive)</option>
               <option value="woff2">WOFF2 (Font)</option>
-              <option value="epub">EPUB (E-Book)</option>
-              <option value="obj">OBJ (3D Model)</option>
             </select>
             <ChevronDown className="w-3.5 h-3.5 text-text-secondary absolute right-2 pointer-events-none" />
           </div>

@@ -14,7 +14,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "FORMA — All-in-One Media Downloader, Universal File Converter & QR Utility",
-  description: "High-performance Swiss Industrial utility for downloading media, batch converting 90+ file formats, and generating vector QR codes.",
+  description:
+    "High-performance Swiss Industrial utility for downloading media, converting file formats, and generating vector QR codes.",
 };
 
 export default function RootLayout({

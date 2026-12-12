@@ -192,6 +192,7 @@ class YtDlpService:
         quality: str = "1080p",
         audio_bitrate: str = "320k",
         progress_callback: Optional[Callable[[int, str], None]] = None,
+        max_filesize_bytes: Optional[int] = None,
     ) -> Path:
         """
         Download media with progress tracking and safe format conversion.
@@ -199,6 +200,8 @@ class YtDlpService:
         output_template = str(output_dir / "result_%(title).50s.%(ext)s")
         opts = self._get_base_opts()
         opts["outtmpl"] = output_template
+        if max_filesize_bytes is not None:
+            opts["max_filesize"] = max_filesize_bytes
 
         def ydl_hook(d: Dict[str, Any]):
             status = d.get("status")

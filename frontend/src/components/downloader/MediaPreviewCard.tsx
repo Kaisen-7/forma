@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Download, FileImage, Headphones, Loader2, Play, QrCode, X } from "lucide-react";
+import { CheckCircle2, Download, Headphones, Loader2, Play, QrCode, X } from "lucide-react";
 import QRCode from "qrcode";
 import { formatDuration } from "@/lib/formats";
 import { CompletedJobInfo, ProbeData } from "@/types";
@@ -9,9 +9,8 @@ import { CompletedJobInfo, ProbeData } from "@/types";
 interface MediaPreviewCardProps {
   data: ProbeData;
   url?: string;
-  onDownload: (mode?: "video_mp4" | "audio_mp3" | "photo") => void;
+  onDownload: (mode?: "video_mp4" | "audio_mp3") => void;
   isDownloading: boolean;
-  downloadProgress: number;
   downloadStatusMessage?: string;
   statusMessage?: string;
   completedJob?: CompletedJobInfo | null;
@@ -22,7 +21,6 @@ export function MediaPreviewCard({
   url,
   onDownload,
   isDownloading,
-  downloadProgress,
   downloadStatusMessage,
   statusMessage,
   completedJob,
@@ -164,50 +162,24 @@ export function MediaPreviewCard({
                 <span>Save MP3</span>
               </button>
             </div>
-
-            {/* Photo / Gallery Option if applicable */}
-            {(data.media_type === "photo" || data.item_count > 1) && (
-              <div className="flex items-center justify-between p-2.5 rounded-xl hover:bg-surface-subtle border border-transparent hover:border-border-hairline transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-medium text-text-primary">
-                    Original Photos (ZIP)
-                  </span>
-                  <span className="text-[11px] text-text-secondary mt-0.5">
-                    Original uncompressed gallery
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onDownload("photo")}
-                  disabled={isDownloading}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border-hairline hover:border-text-primary/40 text-text-primary text-xs font-medium transition-colors disabled:opacity-50"
-                >
-                  <FileImage className="w-3.5 h-3.5" />
-                  <span>Save Photos</span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Progress Bar when active */}
+      {/* Indeterminate Processing Bar when active */}
       {isDownloading && (
         <div className="mt-4 pt-3 border-t border-border-hairline">
           <div className="flex items-center justify-between font-mono text-xs text-text-secondary mb-1.5">
             <span className="flex items-center gap-2 text-text-primary font-medium">
               <Loader2 className="w-3.5 h-3.5 text-signal-orange animate-spin" />
-              <span>{activeMessage || "Processing..."}</span>
+              <span>{activeMessage || "Downloading & processing (max 150 MB)..."}</span>
             </span>
             <span className="text-signal-orange font-semibold">
-              {downloadProgress}%
+              SYNC
             </span>
           </div>
           <div className="w-full h-1.5 bg-surface-subtle rounded-full overflow-hidden border border-border-hairline">
-            <div
-              className="h-full bg-signal-orange rounded-full transition-all duration-300"
-              style={{ width: `${downloadProgress}%` }}
-            />
+            <div className="h-full w-2/3 bg-signal-orange rounded-full animate-pulse" />
           </div>
         </div>
       )}

@@ -1,13 +1,24 @@
 from typing import List, Union
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 import os
 import tempfile
+
+
+def _default_lite_mode() -> bool:
+    env_val = os.getenv("FORMA_LITE")
+    if env_val is not None:
+        return env_val.strip().lower() in ("1", "true", "yes", "on")
+    return bool(os.getenv("VERCEL"))
+
 
 class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     DEBUG: bool = False
     API_V1_PREFIX: str = "/api/v1"
+    LITE_MODE: bool = Field(default_factory=_default_lite_mode, validation_alias="FORMA_LITE")
+    LITE_MAX_UPLOAD_MB: int = 4
+    LITE_MAX_DOWNLOAD_MB: int = 150
     
     # Redis / Celery
     REDIS_URL: str = "redis://localhost:6379/0"

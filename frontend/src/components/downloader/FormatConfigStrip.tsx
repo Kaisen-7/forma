@@ -3,8 +3,8 @@
 import { ChevronDown } from "lucide-react";
 
 interface FormatConfigStripProps {
-  mode: "video_mp4" | "audio_mp3" | "photo";
-  onModeChange: (mode: "video_mp4" | "audio_mp3" | "photo") => void;
+  mode: "video_mp4" | "audio_mp3";
+  onModeChange: (mode: "video_mp4" | "audio_mp3") => void;
   quality: string;
   onQualityChange: (quality: string) => void;
   availableQualities?: string[];
@@ -52,21 +52,14 @@ export function FormatConfigStrip({
         >
           Audio (MP3)
         </button>
-        <button
-          type="button"
-          onClick={() => onModeChange("photo")}
-          className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
-            mode === "photo"
-              ? "bg-text-primary text-surface shadow-xs font-semibold"
-              : "text-text-secondary hover:text-text-primary"
-          }`}
-        >
-          Photos
-        </button>
       </div>
 
-      {/* Quick Stream Parameters */}
-      <div className="flex items-center gap-2 self-end sm:self-auto">
+      {/* Quick Stream Parameters & Lite Cap Note */}
+      <div className="flex items-center gap-2.5 self-end sm:self-auto">
+        <span className="text-[11px] font-mono text-text-secondary hidden sm:inline">
+          Max 150 MB · Video & Audio
+        </span>
+
         {mode === "video_mp4" && (
           <div className="relative inline-flex items-center">
             <select

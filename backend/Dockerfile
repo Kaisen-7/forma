@@ -33,8 +33,8 @@ RUN mkdir -p /tmp/forma_storage && chown -R moduluser:moduluser /tmp/forma_stora
 WORKDIR /app
 
 # Install Python dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements-full.txt .
+RUN pip install --no-cache-dir -r requirements-full.txt
 
 # Copy backend source code
 COPY --chown=moduluser:moduluser . .

@@ -6,10 +6,16 @@ import {
   ChevronDown,
   ChevronRight,
   Download,
+  Loader2,
   Search,
   X,
 } from "lucide-react";
-import { getFileDownloadUrl, getJobStatus, probeMedia, searchYouTube, startDownload } from "@/lib/api";
+import {
+  downloadMediaFile,
+  probeMedia,
+  searchYouTube,
+  triggerBrowserDownload,
+} from "@/lib/api";
 import { formatBytes } from "@/lib/formats";
 import { detectPlatform, getAllCategories, getAllPlatforms } from "@/lib/platforms";
 import { CompletedJobInfo, ProbeData, SearchItem } from "@/types";
@@ -24,7 +30,7 @@ interface DownloaderViewProps {
 
 export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [url, setUrl] = useState("");
-  const [mode, setMode] = useState<"video_mp4" | "audio_mp3" | "photo">("video_mp4");
+  const [mode, setMode] = useState<"video_mp4" | "audio_mp3">("video_mp4");
   const [quality, setQuality] = useState("1080p FHD");
   const [audioBitrate, setAudioBitrate] = useState("320k");
 
@@ -39,8 +45,6 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [activeDownloadingUrl, setActiveDownloadingUrl] = useState<string | null>(null);
 
   const [isDownloading, setIsDownloading] = useState(false);
-  const [downloadJobId, setDownloadJobId] = useState<string | null>(null);
-  const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadStatusMessage, setDownloadStatusMessage] = useState("");
   const [completedJob, setCompletedJob] = useState<CompletedJobInfo | null>(null);
 
@@ -49,17 +53,33 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   const [catalogSearch, setCatalogSearch] = useState("");
   const [activeCatalogCategory, setActiveCatalogCategory] = useState<string>("all");
 
-  const pollIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastObjectUrlRef = useRef<string | null>(null);
 
   const categories = useMemo(() => getAllCategories(), []);
   const allPlatformsList = useMemo(() => getAllPlatforms(), []);
 
-  // Auto-switch mode when user inputs an URL matching specialized platform
+  useEffect(() => {
+    if (onQueueUpdate) {
+      onQueueUpdate(isDownloading ? 1 : 0);
+    }
+  }, [isDownloading, onQueueUpdate]);
+
+  useEffect(() => {
+    return () => {
+      if (lastObjectUrlRef.current) {
+        URL.revokeObjectURL(lastObjectUrlRef.current);
+      }
+    };
+  }, []);
+
+  // Auto-switch mode when user inputs a URL matching specialized platform (video/audio only in lite)
   useEffect(() => {
     if (!url.trim()) return;
     const detected = detectPlatform(url);
-    if (detected && detected.default_mode) {
-      setMode(detected.default_mode);
+    if (detected?.default_mode === "audio_mp3") {
+      setMode("audio_mp3");
+    } else if (detected?.default_mode === "video_mp4") {
+      setMode("video_mp4");
     }
   }, [url]);
 
@@ -76,8 +96,9 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
       if (data.available_qualities && data.available_qualities.length > 0) {
         setQuality(data.available_qualities[0]);
       }
-    } catch (err: any) {
-      setProbeError(err.message || "Could not retrieve media details.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Could not retrieve media details.";
+      setProbeError(message);
     } finally {
       setIsProbing(false);
     }
@@ -92,8 +113,9 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     try {
       const res = await searchYouTube(query.trim(), 10);
       setSearchResults(res.results || []);
-    } catch (err: any) {
-      setProbeError(err.message || "Could not search YouTube.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Could not search YouTube.";
+      setProbeError(message);
       setSearchResults([]);
     } finally {
       setIsSearching(false);
@@ -101,7 +123,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
   };
 
   const handleStartDownload = async (
-    requestedMode?: "video_mp4" | "audio_mp3" | "photo",
+    requestedMode?: "video_mp4" | "audio_mp3",
     overrideUrl?: string
   ) => {
     const activeMode = requestedMode || mode;
@@ -109,73 +131,40 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     if (!targetUrl) return;
 
     setIsDownloading(true);
-    setDownloadProgress(5);
-    setDownloadStatusMessage("Starting download...");
+    setProbeError(null);
+    setDownloadStatusMessage("Downloading media (up to 150 MB)...");
     setCompletedJob(null);
 
+    if (lastObjectUrlRef.current) {
+      URL.revokeObjectURL(lastObjectUrlRef.current);
+      lastObjectUrlRef.current = null;
+    }
+
     try {
-      const { job_id } = await startDownload(
+      const result = await downloadMediaFile(
         targetUrl,
         activeMode,
         quality,
         audioBitrate
       );
-      setDownloadJobId(job_id);
 
-      // Start polling
-      pollIntervalRef.current = setInterval(async () => {
-        try {
-          const status = await getJobStatus(job_id);
-          setDownloadProgress(status.progress);
-          setDownloadStatusMessage(status.message || `Downloading... ${status.progress}%`);
+      const objectUrl = triggerBrowserDownload(result.blob, result.filename);
+      lastObjectUrlRef.current = objectUrl;
 
-          if (status.status === "completed") {
-            if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
-            setIsDownloading(false);
-            setActiveDownloadingUrl(null);
-            if (status.result?.download_url) {
-              const fullUrl = getFileDownloadUrl(status.result.download_url);
-              const filename = status.result.filename || "download";
-              const finishedJob: CompletedJobInfo = {
-                jobId: job_id,
-                filename,
-                sizeBytes: status.result.size_bytes,
-                downloadUrl: fullUrl,
-                targetUrl,
-              };
-              setCompletedJob(finishedJob);
-              setDownloadProgress(100);
-              setDownloadStatusMessage("Download complete!");
-
-              // Programmatic anchor click to trigger native download without popup blocker interference
-              try {
-                const link = document.createElement("a");
-                link.href = fullUrl;
-                link.setAttribute("download", filename);
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-              } catch {
-                window.open(fullUrl, "_blank");
-              }
-            }
-          } else if (status.status === "failed") {
-            if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
-            setIsDownloading(false);
-            setActiveDownloadingUrl(null);
-            setProbeError(status.error || "Download failed.");
-          }
-        } catch {
-          if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
-          setIsDownloading(false);
-          setActiveDownloadingUrl(null);
-          setProbeError("Unable to track download progress.");
-        }
-      }, 1000);
-    } catch (err: any) {
+      setCompletedJob({
+        jobId: `sync_${Date.now()}`,
+        filename: result.filename,
+        sizeBytes: result.sizeBytes,
+        downloadUrl: objectUrl,
+        targetUrl,
+      });
+      setDownloadStatusMessage("Download complete!");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to download media.";
+      setProbeError(message);
+    } finally {
       setIsDownloading(false);
       setActiveDownloadingUrl(null);
-      setProbeError(err.message || "Failed to start download.");
     }
   };
 
@@ -193,12 +182,6 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
     setUrl(targetUrl);
     handleFetch(targetUrl);
   };
-
-  useEffect(() => {
-    return () => {
-      if (pollIntervalRef.current) clearInterval(pollIntervalRef.current);
-    };
-  }, []);
 
   // Filtered platforms for catalog directory
   const filteredPlatforms = useMemo(() => {
@@ -237,7 +220,6 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           onClear={() => setSearchResults([])}
           activeDownloadingUrl={activeDownloadingUrl}
           isDownloading={isDownloading}
-          downloadProgress={downloadProgress}
           completedJob={completedJob}
         />
       )}
@@ -252,6 +234,21 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
         audioBitrate={audioBitrate}
         onAudioBitrateChange={setAudioBitrate}
       />
+
+      {/* Indeterminate Downloading Banner when downloading directly without preview card */}
+      {isDownloading && !probeData && (
+        <div className="w-full bg-surface border border-signal-orange/40 rounded-2xl p-4 flex items-center justify-between gap-3 animate-in fade-in duration-200">
+          <div className="flex items-center gap-3 min-w-0">
+            <Loader2 className="w-4 h-4 text-signal-orange animate-spin shrink-0" />
+            <span className="text-xs font-mono text-text-primary truncate">
+              {downloadStatusMessage || "Downloading media (max 150 MB)..."}
+            </span>
+          </div>
+          <span className="text-[11px] font-mono text-signal-orange font-semibold shrink-0">
+            SYNC
+          </span>
+        </div>
+      )}
 
       {/* Completed Download Notification Banner */}
       {completedJob && (
@@ -317,7 +314,6 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           url={url}
           onDownload={handleStartDownload}
           isDownloading={isDownloading}
-          downloadProgress={downloadProgress}
           downloadStatusMessage={downloadStatusMessage}
           completedJob={completedJob}
         />
@@ -341,7 +337,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
           </button>
 
           <span className="text-[11px] text-text-secondary font-mono hidden sm:inline">
-            Auto-detected URL patterns
+            Vercel Lite: Max 150 MB · Video/Audio (Docker Full for Photos)
           </span>
         </div>
 
@@ -430,7 +426,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
 
             {filteredPlatforms.length === 0 && (
               <p className="text-xs font-mono text-text-secondary text-center py-6">
-                No platform matches "{catalogSearch}".
+                No platform matches &quot;{catalogSearch}&quot;.
               </p>
             )}
           </div>

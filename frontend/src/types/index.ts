@@ -96,6 +96,7 @@ export interface ConversionQueueItem {
   progress: number;
   statusText: string;
   downloadUrl?: string;
+  outputFilename?: string;
   error?: string;
   addedAt: string;
 }

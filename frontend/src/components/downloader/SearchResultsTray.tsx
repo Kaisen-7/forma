@@ -12,7 +12,6 @@ interface SearchResultsTrayProps {
   onClear: () => void;
   activeDownloadingUrl?: string | null;
   isDownloading?: boolean;
-  downloadProgress?: number;
   completedJob?: CompletedJobInfo | null;
 }
 
@@ -24,7 +23,6 @@ export function SearchResultsTray({
   onClear,
   activeDownloadingUrl,
   isDownloading,
-  downloadProgress,
   completedJob,
 }: SearchResultsTrayProps) {
   if (!results || results.length === 0) return null;
@@ -117,7 +115,7 @@ export function SearchResultsTray({
                 {isItemActive ? (
                   <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-signal-orange text-signal-orange font-mono text-xs">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Processing {downloadProgress}%</span>
+                    <span>Downloading...</span>
                   </div>
                 ) : isItemCompleted ? (
                   <div className="flex items-center gap-2">

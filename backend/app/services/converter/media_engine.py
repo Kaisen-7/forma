@@ -58,6 +58,7 @@ class MediaEngine:
             )
 
         opts = options or {}
+        timeout_seconds = int(opts.get("timeout_seconds", 600))
         duration = self._get_duration_seconds(input_file) or 0.0
 
         target_ext = target_format.lower().lstrip(".")
@@ -83,17 +84,35 @@ class MediaEngine:
             cmd += ["-vn", "-c:a", "libvorbis", "-q:a", "5"]
         elif target_ext == "m4a":
             cmd += ["-vn", "-c:a", "aac", "-b:a", "256k"]
+        elif target_ext == "aac":
+            cmd += ["-vn", "-c:a", "aac", "-b:a", "192k"]
         else:
             # General fallback
             pass
+
+        if progress_callback is None:
+            cmd += [str(output_file)]
+            logger.info(f"Running synchronous FFmpeg command (timeout={timeout_seconds}s): {' '.join(cmd)}")
+            try:
+                res = subprocess.run(
+                    cmd,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                    timeout=timeout_seconds,
+                )
+            except subprocess.TimeoutExpired:
+                raise RuntimeError(f"Media conversion timed out after {timeout_seconds}s.")
+            if res.returncode != 0:
+                raise RuntimeError(f"FFmpeg failed with exit code {res.returncode}: {res.stderr[:300]}")
+            return output_file
 
         # Add progress pipe flag
         cmd += ["-progress", "pipe:1", str(output_file)]
 
         logger.info(f"Running FFmpeg command: {' '.join(cmd)}")
 
-        if progress_callback:
-            progress_callback(5, f"Initializing FFmpeg transcoding to {target_ext.upper()}...")
+        progress_callback(5, f"Initializing FFmpeg transcoding to {target_ext.upper()}...")
 
         proc = subprocess.Popen(
             cmd,
@@ -114,10 +133,9 @@ class MediaEngine:
                         out_ms = int(match.group(1))
                         current_sec = out_ms / 1_000_000.0
                         pct = int(min(98, max(5, (current_sec / duration) * 100)))
-                        if progress_callback:
-                            progress_callback(pct, f"Encoding stream: {pct}% ({current_sec:.1f}s / {duration:.1f}s)")
+                        progress_callback(pct, f"Encoding stream: {pct}% ({current_sec:.1f}s / {duration:.1f}s)")
 
-            stdout, stderr = proc.communicate(timeout=600)
+            stdout, stderr = proc.communicate(timeout=timeout_seconds)
             if proc.returncode != 0:
                 raise RuntimeError(f"FFmpeg failed with exit code {proc.returncode}: {stderr[:300]}")
 
@@ -125,8 +143,7 @@ class MediaEngine:
             proc.kill()
             raise RuntimeError(f"Media conversion error: {str(e)}")
 
-        if progress_callback:
-            progress_callback(100, "Media conversion complete.")
+        progress_callback(100, "Media conversion complete.")
 
         return output_file
 
