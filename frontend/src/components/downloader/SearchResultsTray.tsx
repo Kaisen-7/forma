@@ -113,7 +113,7 @@ export function SearchResultsTray({
               {/* Action Buttons */}
               <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-border-hairline/60">
                 {isItemActive ? (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-signal-orange text-signal-orange font-mono text-xs">
+                  <div className="flex items-center gap-2 px-3 min-h-[44px] rounded-lg bg-surface border border-signal-orange text-signal-orange font-mono text-xs">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     <span>Downloading...</span>
                   </div>
@@ -122,7 +122,7 @@ export function SearchResultsTray({
                     <a
                       href={completedJob.downloadUrl}
                       download={completedJob.filename}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
+                      className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
                       title="Download completed! Click to save"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ export function SearchResultsTray({
                       type="button"
                       onClick={() => onDirectDownload(item.url, "audio_mp3")}
                       disabled={isDownloading}
-                      className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-elevated border border-border-hairline text-text-primary hover:text-signal-orange text-xs font-medium transition-colors disabled:opacity-40"
+                      className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-surface hover:bg-surface-elevated border border-border-hairline text-text-primary hover:text-signal-orange text-xs font-medium transition-colors disabled:opacity-40"
                       title="Download MP3 Audio"
                     >
                       <Headphones className="w-3.5 h-3.5 text-signal-orange" />
@@ -154,7 +154,7 @@ export function SearchResultsTray({
                       type="button"
                       onClick={() => onDirectDownload(item.url, "video_mp4")}
                       disabled={isDownloading}
-                      className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-signal-orange text-white hover:opacity-90 font-medium text-xs transition-opacity shadow-xs disabled:opacity-40"
+                      className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-signal-orange text-white hover:opacity-90 font-medium text-xs transition-opacity shadow-xs disabled:opacity-40"
                       title="Download MP4 Video"
                     >
                       <Film className="w-3.5 h-3.5" />

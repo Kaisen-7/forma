@@ -33,8 +33,8 @@ export default function HomePage() {
       </main>
 
       {/* Minimalist Human Footer */}
-      <footer className="w-full border-t border-border-hairline py-6 px-4 mt-12 bg-surface/40">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-secondary font-mono">
+      <footer className="w-full border-t border-border-hairline py-6 px-4 mt-12 bg-surface/40 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-center sm:text-left text-text-secondary font-mono">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-text-primary">FORMA</span>
             <span>·</span>

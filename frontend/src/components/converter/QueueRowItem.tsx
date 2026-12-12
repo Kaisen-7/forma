@@ -101,7 +101,7 @@ export function QueueRowItem({
             value={item.targetFormat}
             onChange={(e) => onTargetFormatChange(item.id, e.target.value)}
             disabled={item.status !== "pending" || item.availableTargets.length === 0}
-            className="appearance-none bg-surface-subtle border border-border-hairline rounded-lg pl-3 pr-7 py-1 font-mono text-xs text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="appearance-none bg-surface-subtle border border-border-hairline rounded-lg pl-3 pr-7 min-h-[44px] font-mono text-sm sm:text-xs text-text-primary hover:bg-surface-elevated transition-colors focus:outline-none cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {item.availableTargets.length === 0 ? (
               <option value="">N/A</option>
@@ -128,7 +128,7 @@ export function QueueRowItem({
             <button
               type="button"
               onClick={() => onDownload(item.id)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-text-primary text-surface text-xs font-medium hover:opacity-90 transition-all shadow-xs"
+              className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-text-primary text-surface text-xs font-medium hover:opacity-90 transition-all shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download</span>

@@ -27,7 +27,7 @@ export function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="w-8 h-8 rounded bg-surface-subtle border border-border-hairline" />
+      <div className="w-11 h-11 rounded bg-surface-subtle border border-border-hairline" />
     );
   }
 
@@ -36,7 +36,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       type="button"
       title={isDark ? "Switch to Light Mode" : "Switch to Matte Dark Mode"}
-      className="w-8 h-8 rounded bg-surface-subtle border border-border-hairline flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface transition-all active:translate-y-[1px]"
+      className="w-11 h-11 rounded bg-surface-subtle border border-border-hairline flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface transition-all active:translate-y-[1px]"
     >
       {isDark ? (
         <Sun className="w-4 h-4 text-signal-orange" />

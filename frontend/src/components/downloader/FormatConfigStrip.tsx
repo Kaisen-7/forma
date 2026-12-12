@@ -33,7 +33,7 @@ export function FormatConfigStrip({
         <button
           type="button"
           onClick={() => onModeChange("video_mp4")}
-          className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex-1 sm:flex-none px-3.5 min-h-[44px] rounded-lg text-xs font-medium transition-all ${
             mode === "video_mp4"
               ? "bg-text-primary text-surface shadow-xs font-semibold"
               : "text-text-secondary hover:text-text-primary"
@@ -44,7 +44,7 @@ export function FormatConfigStrip({
         <button
           type="button"
           onClick={() => onModeChange("audio_mp3")}
-          className={`flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex-1 sm:flex-none px-3.5 min-h-[44px] rounded-lg text-xs font-medium transition-all ${
             mode === "audio_mp3"
               ? "bg-text-primary text-surface shadow-xs font-semibold"
               : "text-text-secondary hover:text-text-primary"
@@ -65,7 +65,7 @@ export function FormatConfigStrip({
             <select
               value={quality}
               onChange={(e) => onQualityChange(e.target.value)}
-              className="appearance-none bg-surface border border-border-hairline rounded-lg pl-3 pr-7 py-1.5 text-xs font-mono text-text-primary hover:bg-surface-subtle transition-colors shadow-xs focus:outline-none cursor-pointer"
+              className="appearance-none bg-surface border border-border-hairline rounded-lg pl-3 pr-7 min-h-[44px] text-sm sm:text-xs font-mono text-text-primary hover:bg-surface-subtle transition-colors shadow-xs focus:outline-none cursor-pointer"
             >
               {qualities.map((q) => (
                 <option key={q} value={q}>
@@ -82,7 +82,7 @@ export function FormatConfigStrip({
             <select
               value={audioBitrate}
               onChange={(e) => onAudioBitrateChange(e.target.value)}
-              className="appearance-none bg-surface border border-border-hairline rounded-lg pl-3 pr-7 py-1.5 text-xs font-mono text-text-primary hover:bg-surface-subtle transition-colors shadow-xs focus:outline-none cursor-pointer"
+              className="appearance-none bg-surface border border-border-hairline rounded-lg pl-3 pr-7 min-h-[44px] text-sm sm:text-xs font-mono text-text-primary hover:bg-surface-subtle transition-colors shadow-xs focus:outline-none cursor-pointer"
             >
               <option value="320k">320 kbps (High)</option>
               <option value="256k">256 kbps</option>

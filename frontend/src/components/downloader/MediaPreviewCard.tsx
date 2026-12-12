@@ -156,7 +156,7 @@ export function MediaPreviewCard({
                 type="button"
                 onClick={() => onDownload("audio_mp3")}
                 disabled={isDownloading}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface border border-border-hairline hover:border-text-primary/40 text-text-primary text-xs font-medium transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-surface border border-border-hairline hover:border-text-primary/40 text-text-primary text-xs font-medium transition-colors disabled:opacity-50"
               >
                 <Headphones className="w-3.5 h-3.5 text-signal-orange" />
                 <span>Save MP3</span>
@@ -194,7 +194,7 @@ export function MediaPreviewCard({
           <a
             href={completedJob.downloadUrl}
             download={completedJob.filename}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs shrink-0"
+            className="flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Save File</span>

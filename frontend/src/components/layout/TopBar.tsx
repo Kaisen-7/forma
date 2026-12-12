@@ -22,7 +22,7 @@ export function TopBar({
           <div className="w-6 h-6 rounded bg-signal-orange flex items-center justify-center text-white font-mono font-bold text-xs tracking-tighter shadow-xs">
             F
           </div>
-          <span className="font-semibold text-base sm:text-lg tracking-tight text-text-primary">
+          <span className="hidden min-[430px]:inline font-semibold text-base sm:text-lg tracking-tight text-text-primary">
             FORMA
           </span>
         </div>
@@ -32,38 +32,38 @@ export function TopBar({
           <button
             type="button"
             onClick={() => onTabChange("downloader")}
-            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-3.5 min-h-[44px] whitespace-nowrap rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
               activeTab === "downloader"
                 ? "bg-surface text-text-primary shadow-xs border border-border-hairline/80 font-semibold"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <Download className="w-3.5 h-3.5 shrink-0 hidden xs:inline" />
-            <span>Downloader</span>
+            <Download className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+            <span className="sm:hidden">Download</span><span className="hidden sm:inline">Downloader</span>
           </button>
           <button
             type="button"
             onClick={() => onTabChange("converter")}
-            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-3.5 min-h-[44px] whitespace-nowrap rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
               activeTab === "converter"
                 ? "bg-surface text-text-primary shadow-xs border border-border-hairline/80 font-semibold"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <FileCode className="w-3.5 h-3.5 shrink-0 hidden xs:inline" />
-            <span>Converter</span>
+            <FileCode className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+            <span className="sm:hidden">Convert</span><span className="hidden sm:inline">Converter</span>
           </button>
           <button
             type="button"
             onClick={() => onTabChange("qr")}
-            className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 sm:px-3.5 min-h-[44px] whitespace-nowrap rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${
               activeTab === "qr"
                 ? "bg-surface text-text-primary shadow-xs border border-border-hairline/80 font-semibold"
                 : "text-text-secondary hover:text-text-primary"
             }`}
           >
-            <QrCode className="w-3.5 h-3.5 shrink-0 hidden xs:inline" />
-            <span>QR Code</span>
+            <QrCode className="w-3.5 h-3.5 shrink-0 hidden lg:inline" />
+            <span className="sm:hidden">QR</span><span className="hidden sm:inline">QR Code</span>
           </button>
         </nav>
 

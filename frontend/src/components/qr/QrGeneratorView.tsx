@@ -282,7 +282,7 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("url")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 min-h-[44px] rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "url"
                 ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
@@ -294,7 +294,7 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("text")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 min-h-[44px] rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "text"
                 ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
@@ -306,7 +306,7 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("wifi")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 min-h-[44px] rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "wifi"
                 ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
@@ -318,7 +318,7 @@ export function QrGeneratorView() {
           <button
             type="button"
             onClick={() => setContentType("email")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
+            className={`px-3 min-h-[44px] rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 ${
               contentType === "email"
                 ? "bg-text-primary text-surface font-semibold shadow-xs"
                 : "text-text-secondary hover:text-text-primary"
@@ -375,7 +375,7 @@ export function QrGeneratorView() {
                     <button
                       key={preset}
                       onClick={() => setUrlInput(preset)}
-                      className="px-2 py-0.5 text-xs font-mono rounded-md bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary transition-colors"
+                      className="px-2.5 min-h-[36px] text-xs font-mono rounded-md bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary transition-colors"
                     >
                       {preset.replace("https://", "")}
                     </button>
@@ -483,7 +483,7 @@ export function QrGeneratorView() {
                   <button
                     key={p.id}
                     onClick={() => handleApplyPreset(p)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-subtle border border-border-hairline text-xs text-text-primary hover:border-text-primary/30 transition-all"
+                    className="flex items-center gap-1.5 px-3 min-h-[40px] rounded-lg bg-surface-subtle border border-border-hairline text-xs text-text-primary hover:border-text-primary/30 transition-all"
                   >
                     <span
                       className="w-3 h-3 rounded-full border border-black/20"
@@ -495,7 +495,7 @@ export function QrGeneratorView() {
 
                 <button
                   onClick={() => setTransparentBg(!transparentBg)}
-                  className={`px-3 py-1.5 rounded-lg border text-xs transition-all ${
+                  className={`px-3 min-h-[40px] rounded-lg border text-xs transition-all ${
                     transparentBg
                       ? "bg-signal-orange text-white border-signal-orange font-medium"
                       : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -554,12 +554,12 @@ export function QrGeneratorView() {
                   {ecc === "H" && "30% maximum recovery"}
                 </span>
               </div>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 min-[430px]:grid-cols-4 gap-1.5">
                 {(["L", "M", "Q", "H"] as ErrorCorrectionLevel[]).map((level) => (
                   <button
                     key={level}
                     onClick={() => setEcc(level)}
-                    className={`py-1.5 text-xs font-mono font-medium rounded-lg border transition-all ${
+                    className={`min-h-[44px] text-xs font-mono font-medium rounded-lg border transition-all ${
                       ecc === level
                         ? "bg-text-primary text-surface border-text-primary"
                         : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -572,7 +572,7 @@ export function QrGeneratorView() {
             </div>
 
             {/* Size & Margin */}
-            <div className="grid grid-cols-2 gap-4 pt-2 border-t border-border-hairline">
+            <div className="grid grid-cols-1 min-[430px]:grid-cols-2 gap-4 pt-2 border-t border-border-hairline">
               <div>
                 <label className="text-xs text-text-secondary block mb-1">
                   Resolution
@@ -582,7 +582,7 @@ export function QrGeneratorView() {
                     <button
                       key={s}
                       onClick={() => setSize(s)}
-                      className={`flex-1 py-1 text-xs font-mono rounded-lg border transition-all ${
+                      className={`flex-1 min-h-[40px] text-xs font-mono rounded-lg border transition-all ${
                         size === s
                           ? "bg-text-primary text-surface border-text-primary font-medium"
                           : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -603,7 +603,7 @@ export function QrGeneratorView() {
                     <button
                       key={m}
                       onClick={() => setMargin(m)}
-                      className={`flex-1 py-1 text-xs font-mono rounded-lg border transition-all ${
+                      className={`flex-1 min-h-[40px] text-xs font-mono rounded-lg border transition-all ${
                         margin === m
                           ? "bg-text-primary text-surface border-text-primary font-medium"
                           : "bg-surface-subtle text-text-secondary border-border-hairline hover:text-text-primary"
@@ -676,7 +676,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleDownloadPng}
                   disabled={!qrDataUrl}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-text-primary text-surface font-medium text-xs hover:bg-text-primary/90 disabled:opacity-40 transition-colors shadow-xs"
+                  className="flex items-center justify-center gap-1.5 px-3 min-h-[48px] rounded-xl bg-text-primary text-surface font-medium text-xs hover:bg-text-primary/90 disabled:opacity-40 transition-colors shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download PNG</span>
@@ -686,7 +686,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleDownloadSvg}
                   disabled={!qrSvgString}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-primary font-medium text-xs disabled:opacity-40 transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 min-h-[48px] rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-primary font-medium text-xs disabled:opacity-40 transition-colors"
                 >
                   <FileCode className="w-3.5 h-3.5" />
                   <span>Download SVG</span>
@@ -698,7 +698,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleCopyImage}
                   disabled={!qrDataUrl}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
                 >
                   {copyFeedback === "image" ? (
                     <>
@@ -717,7 +717,7 @@ export function QrGeneratorView() {
                   type="button"
                   onClick={handleCopyPayload}
                   disabled={!activePayload}
-                  className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
+                  className="flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-xl bg-surface-subtle hover:bg-surface-elevated border border-border-hairline text-text-secondary hover:text-text-primary text-xs transition-colors"
                 >
                   {copyFeedback === "text" ? (
                     <>

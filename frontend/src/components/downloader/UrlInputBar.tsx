@@ -88,7 +88,7 @@ export function UrlInputBar({
           onChange={(e) => onUrlChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Paste link or search YouTube..."
-          className="w-full bg-transparent font-mono text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-1 px-1 truncate"
+          className="flex-1 min-w-0 bg-transparent font-mono text-base sm:text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none py-2.5 px-1"
         />
 
         {/* Inline Detected Platform Pill */}
@@ -113,25 +113,25 @@ export function UrlInputBar({
           {url ? (
             <button
               onClick={() => onUrlChange("")}
-              className="p-2 text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors"
-              title="Clear input"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors"
+              title="Clear input" aria-label="Clear input"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
             <button
-              onClick={handlePaste}
-              className="px-2.5 py-1.5 text-xs font-mono font-medium text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors flex items-center gap-1.5"
+              onClick={handlePaste} aria-label="Paste from clipboard"
+              className="min-h-[44px] px-2.5 text-xs font-mono font-medium text-text-secondary hover:text-text-primary hover:bg-surface-elevated rounded-lg transition-colors flex items-center gap-1.5"
             >
               {copiedFeedback ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-accent-primary" />
-                  <span>Pasted</span>
+                  <span className="hidden sm:inline">Pasted</span>
                 </>
               ) : (
                 <>
                   <Clipboard className="w-3.5 h-3.5" />
-                  <span>Paste</span>
+                  <span className="hidden sm:inline">Paste</span>
                 </>
               )}
             </button>
@@ -141,7 +141,7 @@ export function UrlInputBar({
           <button
             onClick={handleAction}
             disabled={isLoading || isSearching || !url.trim()}
-            className="px-3.5 py-2 bg-text-primary text-surface font-medium text-xs rounded-xl hover:bg-text-primary/90 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5 shrink-0 shadow-xs"
+            className="min-h-[44px] px-4 bg-text-primary text-surface font-medium text-xs rounded-xl hover:bg-text-primary/90 disabled:opacity-40 disabled:pointer-events-none transition-colors flex items-center gap-1.5 shrink-0 shadow-xs"
           >
             {isLoading || isSearching ? (
               <>

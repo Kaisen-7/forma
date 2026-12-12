@@ -278,14 +278,14 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
             <a
               href={completedJob.downloadUrl}
               download={completedJob.filename}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
+              className="flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Save File</span>
             </a>
             <button
               onClick={() => setCompletedJob(null)}
-              className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors"
               title="Dismiss"
             >
               <X className="w-4 h-4" />
@@ -349,7 +349,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
               <div className="flex flex-wrap gap-1.5">
                 <button
                   onClick={() => setActiveCatalogCategory("all")}
-                  className={`px-3 py-1 text-xs rounded-lg font-mono transition-colors ${
+                  className={`px-3 min-h-[40px] text-xs rounded-lg font-mono transition-colors ${
                     activeCatalogCategory === "all"
                       ? "bg-text-primary text-surface font-medium"
                       : "bg-surface-subtle text-text-secondary hover:text-text-primary border border-border-hairline"
@@ -361,7 +361,7 @@ export function DownloaderView({ onQueueUpdate }: DownloaderViewProps) {
                   <button
                     key={c.id}
                     onClick={() => setActiveCatalogCategory(c.id)}
-                    className={`px-3 py-1 text-xs rounded-lg font-mono transition-colors ${
+                    className={`px-3 min-h-[40px] text-xs rounded-lg font-mono transition-colors ${
                       activeCatalogCategory === c.id
                         ? "bg-text-primary text-surface font-medium"
                         : "bg-surface-subtle text-text-secondary hover:text-text-primary border border-border-hairline"

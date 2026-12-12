@@ -47,3 +47,11 @@
   background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* Responsive base (2026-12-12) */
+html, body { overflow-x: clip; }
+img, video, canvas, svg { max-width: 100%; }
+@media (max-width: 640px) {
+  /* Prevent iOS auto-zoom on focus */
+  input, select, textarea { font-size: 16px; }
+}

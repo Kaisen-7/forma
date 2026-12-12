@@ -107,7 +107,7 @@ export function ConversionQueueList({
             type="button"
             onClick={onClearAll}
             disabled={isConvertingAll}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-border-hairline hover:bg-surface-elevated text-xs text-text-secondary hover:text-text-primary transition-colors disabled:opacity-40"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 min-h-[44px] rounded-lg border border-border-hairline hover:bg-surface-elevated text-xs text-text-secondary hover:text-text-primary transition-colors disabled:opacity-40"
           >
             <Trash2 className="w-3.5 h-3.5" />
             <span>Clear All</span>
@@ -117,7 +117,7 @@ export function ConversionQueueList({
             type="button"
             onClick={onConvertAll}
             disabled={pendingCount === 0 || isConvertingAll}
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-1.5 rounded-lg bg-signal-orange text-white text-xs font-medium hover:opacity-90 active:scale-95 transition-all shadow-xs disabled:opacity-40"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-lg bg-signal-orange text-white text-xs font-medium hover:opacity-90 active:scale-95 transition-all shadow-xs disabled:opacity-40"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isConvertingAll ? "animate-spin" : ""}`}
