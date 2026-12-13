@@ -10,6 +10,44 @@ from app.core.config import settings
 
 logger = logging.getLogger(__name__)
 
+# YouTube client sets tried in order when YouTube answers with a bot
+# check ("Sign in to confirm you're not a bot") from a datacenter IP.
+# Different Innertube clients are challenged at different rates.
+YOUTUBE_CLIENT_FALLBACKS = [
+    ["tv", "mweb", "web"],
+    ["tv_embedded", "web_embedded"],
+    ["android_vr", "tv"],
+    ["ios", "mweb"],
+    ["web_safari", "web"],
+]
+
+
+def _is_youtube_url(url: str) -> bool:
+    return any(h in url for h in ("youtube.com", "youtu.be", "music.youtube.com"))
+
+
+def _is_bot_check(error: Exception) -> bool:
+    msg = str(error).lower()
+    return "not a bot" in msg or "sign in to confirm" in msg
+
+
+def friendly_media_error(error: Exception) -> str:
+    """Short user-facing message; raw yt-dlp errors are unreadable."""
+    if _is_bot_check(error):
+        return (
+            "YouTube memblokir permintaan dari server ini (cek bot). "
+            "Coba lagi beberapa saat, gunakan platform lain, atau pasang "
+            "cookies YouTube di server (YTDLP_COOKIES_B64)."
+        )
+    msg = str(error)
+    if "private video" in msg.lower():
+        return "Video ini privat dan tidak bisa diakses."
+    if "video unavailable" in msg.lower() or "removed" in msg.lower():
+        return "Video tidak tersedia atau sudah dihapus."
+    if "age" in msg.lower() and "confirm" in msg.lower():
+        return "Video ini dibatasi umur dan butuh login YouTube."
+    return msg[:300]
+
 
 def get_ffmpeg_binary() -> Optional[str]:
     """
@@ -44,6 +82,20 @@ class YtDlpService:
     def __init__(self):
         self.proxy = settings.YTDLP_PROXY_URL
         self.cookies_file = settings.YTDLP_COOKIES_FILE
+        # Serverless-friendly cookies: YTDLP_COOKIES_B64 holds a base64
+        # Netscape cookies.txt exported from a logged-in browser.
+        cookies_b64 = os.getenv("YTDLP_COOKIES_B64")
+        if cookies_b64 and not self.cookies_file:
+            try:
+                import base64, tempfile
+                raw = base64.b64decode(cookies_b64)
+                fd, path = tempfile.mkstemp(prefix="yt-cookies-", suffix=".txt")
+                with os.fdopen(fd, "wb") as fh:
+                    fh.write(raw)
+                self.cookies_file = path
+                logger.info("YouTube cookies loaded from YTDLP_COOKIES_B64")
+            except Exception as e:
+                logger.warning(f"Could not load YTDLP_COOKIES_B64: {e}")
 
     def _get_base_opts(self) -> Dict[str, Any]:
         ffmpeg_bin = get_ffmpeg_binary()
@@ -97,6 +149,14 @@ class YtDlpService:
             opts["cookiefile"] = self.cookies_file
         return opts
 
+    def _opts_with_clients(self, opts: Dict[str, Any], clients) -> Dict[str, Any]:
+        import copy
+        cloned = copy.deepcopy({k: v for k, v in opts.items() if k != "progress_hooks"})
+        if "progress_hooks" in opts:
+            cloned["progress_hooks"] = opts["progress_hooks"]
+        cloned["extractor_args"] = {"youtube": {"player_client": clients}}
+        return cloned
+
     def probe_url(self, url: str) -> Dict[str, Any]:
         """
         Probe URL metadata without downloading the full payload.
@@ -107,12 +167,23 @@ class YtDlpService:
         opts.pop("external_downloader", None)
         opts.pop("external_downloader_args", None)
 
-        with yt_dlp.YoutubeDL(opts) as ydl:
+        attempts = YOUTUBE_CLIENT_FALLBACKS if _is_youtube_url(url) else [None]
+        info = None
+        last_error = None
+        for clients in attempts:
+            attempt_opts = self._opts_with_clients(opts, clients) if clients else opts
             try:
-                info = ydl.extract_info(url, download=False)
+                with yt_dlp.YoutubeDL(attempt_opts) as ydl:
+                    info = ydl.extract_info(url, download=False)
+                break
             except Exception as e:
-                logger.error(f"yt-dlp probe failed for URL {url}: {e}")
-                raise ValueError(f"Could not extract media info: {str(e)}")
+                last_error = e
+                logger.warning(f"yt-dlp probe attempt clients={clients} failed: {e}")
+                if not _is_bot_check(e):
+                    break
+        if info is None:
+            logger.error(f"yt-dlp probe failed for URL {url}: {last_error}")
+            raise ValueError(friendly_media_error(last_error))
 
         if not info:
             raise ValueError("No metadata returned by extractor.")
@@ -286,8 +357,25 @@ class YtDlpService:
                     f"best[ext=mp4]/best"
                 )
 
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            ydl.download([url])
+        attempts = YOUTUBE_CLIENT_FALLBACKS if _is_youtube_url(url) else [None]
+        last_error = None
+        for clients in attempts:
+            attempt_opts = self._opts_with_clients(opts, clients) if clients else opts
+            try:
+                with yt_dlp.YoutubeDL(attempt_opts) as ydl:
+                    ydl.download([url])
+                last_error = None
+                break
+            except Exception as e:
+                last_error = e
+                logger.warning(f"yt-dlp download attempt clients={clients} failed: {e}")
+                for partial in output_dir.iterdir():
+                    if partial.is_file():
+                        partial.unlink(missing_ok=True)
+                if not _is_bot_check(e):
+                    break
+        if last_error is not None:
+            raise ValueError(friendly_media_error(last_error))
 
         # Find output file
         candidates = [
