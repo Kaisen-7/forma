@@ -85,17 +85,18 @@ class YtDlpService:
         # Serverless-friendly cookies: YTDLP_COOKIES_B64 holds a base64
         # Netscape cookies.txt exported from a logged-in browser.
         cookies_b64 = os.getenv("YTDLP_COOKIES_B64")
-        if cookies_b64 and not self.cookies_file:
+        cookies_raw = os.getenv("YTDLP_COOKIES")
+        if (cookies_b64 or cookies_raw) and not self.cookies_file:
             try:
                 import base64, tempfile
-                raw = base64.b64decode(cookies_b64)
+                raw = base64.b64decode(cookies_b64) if cookies_b64 else cookies_raw.encode()
                 fd, path = tempfile.mkstemp(prefix="yt-cookies-", suffix=".txt")
                 with os.fdopen(fd, "wb") as fh:
                     fh.write(raw)
                 self.cookies_file = path
-                logger.info("YouTube cookies loaded from YTDLP_COOKIES_B64")
+                logger.info("YouTube cookies loaded from environment")
             except Exception as e:
-                logger.warning(f"Could not load YTDLP_COOKIES_B64: {e}")
+                logger.warning(f"Could not load cookies from environment: {e}")
 
     def _get_base_opts(self) -> Dict[str, Any]:
         ffmpeg_bin = get_ffmpeg_binary()
