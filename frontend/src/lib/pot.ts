@@ -129,6 +129,22 @@ async function getMinter(): Promise<WebPoMinter> {
   return pending;
 }
 
+let visitorDataCache: string | null = null;
+
+export async function mintPoTokenForVisitor(): Promise<{
+  poToken: string;
+  visitorData: string;
+}> {
+  if (!visitorDataCache) {
+    const innertube = await Innertube.create();
+    visitorDataCache =
+      innertube.session.context.client.visitorData ?? null;
+    if (!visitorDataCache) throw new Error("No visitor data");
+  }
+  const poToken = await mintPoToken(visitorDataCache);
+  return { poToken, visitorData: visitorDataCache };
+}
+
 export async function mintPoToken(contentBinding: string): Promise<string> {
   const minter = await getMinter();
   try {

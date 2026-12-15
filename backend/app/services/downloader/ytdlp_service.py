@@ -87,6 +87,43 @@ def get_aria2c_binary() -> Optional[str]:
     return shutil.which("aria2c")
 
 
+_POT_CACHE: Dict[str, Any] = {"token": None, "visitor_data": None, "expires_at": 0.0}
+
+
+def _fetch_po_token(pot_base: str):
+    """Fetch a PO token + visitor data from the frontend minter.
+
+    The bgutil plugin only supplies tokens to web-family clients, but
+    android_vr is the client that opens full formats with a token, so
+    the backend injects one manually for that client.
+    """
+    import time
+    if _POT_CACHE["token"] and time.time() < _POT_CACHE["expires_at"]:
+        return _POT_CACHE["token"], _POT_CACHE["visitor_data"]
+    try:
+        import json as _json
+        import urllib.request
+        req = urllib.request.Request(
+            f"{pot_base}/get_pot",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=45) as resp:
+            data = _json.loads(resp.read().decode())
+        token, visitor = data.get("poToken"), data.get("visitorData")
+        if token and visitor:
+            _POT_CACHE.update(
+                token=token, visitor_data=visitor,
+                expires_at=time.time() + 3600,
+            )
+            logger.info("Fetched PO token from frontend minter")
+            return token, visitor
+    except Exception as e:
+        logger.warning(f"Could not fetch PO token: {e}")
+    return None, None
+
+
 class YtDlpService:
     """
     Wrapper for yt-dlp to inspect and download video and audio media safely.
@@ -176,6 +213,12 @@ class YtDlpService:
             opts["extractor_args"]["youtubepot-bgutilhttp"] = {
                 "base_url": [pot_base]
             }
+            token, visitor = _fetch_po_token(pot_base)
+            if token and visitor:
+                opts["extractor_args"]["youtube"]["visitor_data"] = [visitor]
+                opts["extractor_args"]["youtube"]["po_token"] = [
+                    f"android_vr.gvs+{token}"
+                ]
         return opts
 
     def _opts_with_clients(self, opts: Dict[str, Any], clients) -> Dict[str, Any]:
@@ -184,7 +227,9 @@ class YtDlpService:
         if "progress_hooks" in opts:
             cloned["progress_hooks"] = opts["progress_hooks"]
         extractor_args = dict(cloned.get("extractor_args") or {})
-        extractor_args["youtube"] = {"player_client": clients}
+        youtube_args = dict(extractor_args.get("youtube") or {})
+        youtube_args["player_client"] = clients
+        extractor_args["youtube"] = youtube_args
         cloned["extractor_args"] = extractor_args
         return cloned
 

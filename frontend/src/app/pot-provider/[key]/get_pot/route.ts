@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mintPoToken, potKeyValid } from "@/lib/pot";
+import { mintPoToken, mintPoTokenForVisitor, potKeyValid } from "@/lib/pot";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -21,13 +21,13 @@ export async function POST(
   } catch {
     // fall through to validation below
   }
-  if (!contentBinding) {
-    return NextResponse.json(
-      { error: "content_binding is required" },
-      { status: 400 },
-    );
-  }
   try {
+    if (!contentBinding) {
+      // Manual injection path (android_vr): token bound to our own
+      // visitor data, which the backend passes to yt-dlp as well.
+      const { poToken, visitorData } = await mintPoTokenForVisitor();
+      return NextResponse.json({ poToken, visitorData });
+    }
     const poToken = await mintPoToken(contentBinding);
     return NextResponse.json({ poToken });
   } catch (error) {
