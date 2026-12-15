@@ -125,6 +125,72 @@ def _fetch_po_token(pot_base: str):
     return None, None
 
 
+def _pot_base_url() -> Optional[str]:
+    secret = os.getenv("YTDLP_COOKIES") or os.getenv("YTDLP_COOKIES_B64")
+    pot_base = os.getenv("POT_PROVIDER_URL")
+    if not pot_base and secret:
+        import hashlib
+        key = hashlib.sha256(secret.encode()).hexdigest()[:32]
+        pot_base = f"https://forma-xi-lemon.vercel.app/pot-provider/{key}"
+    return pot_base
+
+
+def _yt_frontend_base() -> Optional[str]:
+    pot_base = _pot_base_url()
+    if not pot_base:
+        return None
+    return pot_base.replace("/pot-provider/", "/yt/")
+
+
+def _yt_frontend_probe(url: str) -> Optional[Dict[str, Any]]:
+    base = _yt_frontend_base()
+    if not base:
+        return None
+    try:
+        import json as _json
+        import urllib.request
+        req = urllib.request.Request(
+            f"{base}/probe",
+            data=_json.dumps({"url": url}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = _json.loads(resp.read().decode())
+        if data.get("formats"):
+            return data
+        logger.warning("Frontend YouTube probe returned no formats")
+    except Exception as e:
+        logger.warning(f"Frontend YouTube probe failed: {e}")
+    return None
+
+
+def _yt_frontend_download(url: str, itag: int, dest: Path) -> bool:
+    base = _yt_frontend_base()
+    if not base:
+        return False
+    try:
+        import json as _json
+        import urllib.request
+        req = urllib.request.Request(
+            f"{base}/download",
+            data=_json.dumps({"url": url, "itag": itag}).encode(),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=280) as resp, open(dest, "wb") as fh:
+            while True:
+                chunk = resp.read(1024 * 256)
+                if not chunk:
+                    break
+                fh.write(chunk)
+        return dest.exists() and dest.stat().st_size > 0
+    except Exception as e:
+        logger.warning(f"Frontend YouTube download itag={itag} failed: {e}")
+        dest.unlink(missing_ok=True)
+        return False
+
+
 class YtDlpService:
     """
     Wrapper for yt-dlp to inspect and download video and audio media safely.
@@ -204,12 +270,7 @@ class YtDlpService:
         # PO-token provider (frontend Node service) unlocks YouTube
         # formats gated for datacenter IPs. The path key is derived
         # from the cookies env var shared by both Vercel services.
-        secret = os.getenv("YTDLP_COOKIES") or os.getenv("YTDLP_COOKIES_B64")
-        pot_base = os.getenv("POT_PROVIDER_URL")
-        if not pot_base and secret:
-            import hashlib
-            key = hashlib.sha256(secret.encode()).hexdigest()[:32]
-            pot_base = f"https://forma-xi-lemon.vercel.app/pot-provider/{key}"
+        pot_base = _pot_base_url()
         if pot_base:
             opts["extractor_args"]["youtubepot-bgutilhttp"] = {
                 "base_url": [pot_base]
@@ -238,6 +299,28 @@ class YtDlpService:
         """
         Probe URL metadata without downloading the full payload.
         """
+        if _is_youtube_url(url):
+            yt = _yt_frontend_probe(url)
+            if yt:
+                heights = sorted(
+                    {f["height"] for f in yt["formats"] if f.get("height")},
+                    reverse=True,
+                )
+                label = {
+                    2160: "4K (2160p)", 1440: "1440p QHD", 1080: "1080p FHD",
+                    720: "720p HD", 480: "480p", 360: "360p",
+                }
+                qualities = [label[h] for h in heights if h in label]
+                return {
+                    "platform": "youtube",
+                    "media_type": "video",
+                    "title": yt.get("title") or "Unknown Title",
+                    "uploader": yt.get("uploader") or "Unknown Creator",
+                    "duration_seconds": yt.get("duration_seconds"),
+                    "thumbnail_url": yt.get("thumbnail_url"),
+                    "available_qualities": qualities or ["Best Available"],
+                    "item_count": 1,
+                }
         opts = self._get_base_opts()
         opts["skip_download"] = True
         # Keep probe lightweight
@@ -346,6 +429,92 @@ class YtDlpService:
             "item_count": info.get("item_count", 1),
         }
 
+    def _download_youtube_frontend(
+        self, url, output_dir, mode, quality, audio_bitrate,
+        progress_callback, max_filesize_bytes,
+    ) -> Optional[Path]:
+        yt = _yt_frontend_probe(url)
+        if not yt:
+            return None
+        formats = yt["formats"]
+        title = re.sub(r"[^A-Za-z0-9 _.-]+", "", yt.get("title") or "youtube")[:50].strip() or "youtube"
+        ffmpeg_bin = get_ffmpeg_binary()
+        audios = [f for f in formats if f["has_audio"] and not f["has_video"]]
+        # Prefer m4a (mp4a) for clean merging/conversion.
+        audios.sort(key=lambda f: ("mp4a" in f["mime_type"], f.get("bitrate") or 0), reverse=True)
+        if not audios:
+            return None
+        audio = audios[0]
+
+        def run_ffmpeg(args):
+            import subprocess
+            proc = subprocess.run(
+                [ffmpeg_bin, "-y", *args],
+                capture_output=True, text=True, timeout=240,
+            )
+            if proc.returncode != 0:
+                logger.warning(f"ffmpeg failed: {proc.stderr[-500:]}")
+                return False
+            return True
+
+        if progress_callback:
+            progress_callback(10, "Downloading from YouTube...")
+
+        if mode == "audio_mp3":
+            src = output_dir / "audio_src"
+            if not _yt_frontend_download(url, audio["itag"], src):
+                return None
+            out = output_dir / f"result_{title}.mp3"
+            if ffmpeg_bin and run_ffmpeg([
+                "-i", str(src), "-vn", "-codec:a", "libmp3lame",
+                "-b:a", audio_bitrate, str(out),
+            ]):
+                src.unlink(missing_ok=True)
+                return out
+            src.unlink(missing_ok=True)
+            return None
+
+        match = re.search(r"\d+", quality or "")
+        target_height = int(match.group()) if match else 1080
+        videos = [
+            f for f in formats
+            if f["has_video"] and not f["has_audio"]
+            and (f.get("height") or 0) <= target_height
+        ]
+        # Prefer avc1 mp4 for compatibility, then highest height/bitrate.
+        videos.sort(
+            key=lambda f: ("avc1" in f["mime_type"], f.get("height") or 0, f.get("bitrate") or 0),
+            reverse=True,
+        )
+        if not videos:
+            return None
+        video = videos[0]
+        total = (video.get("content_length") or 0) + (audio.get("content_length") or 0)
+        if max_filesize_bytes and total > max_filesize_bytes:
+            raise ValueError("File exceeds the maximum download size for this mode.")
+        vsrc = output_dir / "video_src"
+        asrc = output_dir / "audio_src"
+        if not _yt_frontend_download(url, video["itag"], vsrc):
+            return None
+        if progress_callback:
+            progress_callback(60, "Downloading audio track...")
+        if not _yt_frontend_download(url, audio["itag"], asrc):
+            vsrc.unlink(missing_ok=True)
+            return None
+        out = output_dir / f"result_{title}.mp4"
+        if ffmpeg_bin and run_ffmpeg([
+            "-i", str(vsrc), "-i", str(asrc),
+            "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", str(out),
+        ]):
+            vsrc.unlink(missing_ok=True)
+            asrc.unlink(missing_ok=True)
+            if progress_callback:
+                progress_callback(100, "Done")
+            return out
+        vsrc.unlink(missing_ok=True)
+        asrc.unlink(missing_ok=True)
+        return None
+
     def download_media(
         self,
         url: str,
@@ -359,6 +528,14 @@ class YtDlpService:
         """
         Download media with progress tracking and safe format conversion.
         """
+        if _is_youtube_url(url):
+            result = self._download_youtube_frontend(
+                url, output_dir, mode, quality, audio_bitrate,
+                progress_callback, max_filesize_bytes,
+            )
+            if result is not None:
+                return result
+            logger.warning("Frontend YouTube download failed; falling back to yt-dlp")
         output_template = str(output_dir / "result_%(title).50s.%(ext)s")
         opts = self._get_base_opts()
         opts["outtmpl"] = output_template
