@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-// bgutil HTTP provider protocol: POST { content_binding } -> { po_token }
+// bgutil HTTP provider protocol: POST { content_binding } -> { poToken }
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ key: string }> },
@@ -29,7 +29,7 @@ export async function POST(
   }
   try {
     const poToken = await mintPoToken(contentBinding);
-    return NextResponse.json({ po_token: poToken });
+    return NextResponse.json({ poToken });
   } catch (error) {
     console.error("PO token minting failed:", error);
     return NextResponse.json(

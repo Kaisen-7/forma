@@ -12,5 +12,5 @@ export async function GET(
   if (!potKeyValid(key)) {
     return NextResponse.json({ error: "not found" }, { status: 404 });
   }
-  return NextResponse.json({ server_uptime: process.uptime() });
+  return NextResponse.json({ version: "2.0.2", server_uptime: process.uptime() });
 }
