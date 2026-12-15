@@ -21,26 +21,11 @@ export function parseVideoId(url: string): string | null {
   }
 }
 
-function cookieHeader(): string | undefined {
-  const raw = process.env.YTDLP_COOKIES;
-  if (!raw) return undefined;
-  const pairs: string[] = [];
-  for (const line of raw.split("\n")) {
-    if (!line || line.startsWith("#")) continue;
-    const parts = line.split("\t");
-    if (parts.length >= 7 && parts[0].includes("youtube")) {
-      pairs.push(`${parts[5]}=${parts[6].trim()}`);
-    }
-  }
-  return pairs.length ? pairs.join("; ") : undefined;
-}
-
 export async function getVideoInfo(videoId: string) {
   const { poToken, visitorData } = await mintPoTokenForVisitor();
   const innertube = await Innertube.create({
     po_token: poToken,
     visitor_data: visitorData,
-    cookie: cookieHeader(),
   });
   return innertube.getBasicInfo(videoId, { client: "ANDROID_VR" });
 }
