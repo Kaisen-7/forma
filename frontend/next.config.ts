@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
+  serverExternalPackages: ["jsdom", "youtubei.js", "bgutils-js"],
   images: {
     remotePatterns: [
       {

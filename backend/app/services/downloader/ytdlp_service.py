@@ -14,9 +14,9 @@ logger = logging.getLogger(__name__)
 # check ("Sign in to confirm you're not a bot") from a datacenter IP.
 # Different Innertube clients are challenged at different rates.
 YOUTUBE_CLIENT_FALLBACKS = [
+    ["android_vr", "tv", "mweb", "web"],
     ["tv", "mweb", "web"],
     ["tv_embedded", "web_embedded"],
-    ["android_vr", "tv"],
     ["ios", "mweb"],
     ["web_safari", "web"],
 ]
@@ -162,6 +162,20 @@ class YtDlpService:
             opts["proxy"] = self.proxy
         if self.cookies_file and os.path.exists(self.cookies_file):
             opts["cookiefile"] = self.cookies_file
+
+        # PO-token provider (frontend Node service) unlocks YouTube
+        # formats gated for datacenter IPs. The path key is derived
+        # from the cookies env var shared by both Vercel services.
+        secret = os.getenv("YTDLP_COOKIES") or os.getenv("YTDLP_COOKIES_B64")
+        pot_base = os.getenv("POT_PROVIDER_URL")
+        if not pot_base and secret:
+            import hashlib
+            key = hashlib.sha256(secret.encode()).hexdigest()[:32]
+            pot_base = f"https://forma-xi-lemon.vercel.app/pot-provider/{key}"
+        if pot_base:
+            opts["extractor_args"]["youtubepot-bgutilhttp"] = {
+                "base_url": [pot_base]
+            }
         return opts
 
     def _opts_with_clients(self, opts: Dict[str, Any], clients) -> Dict[str, Any]:
@@ -169,7 +183,9 @@ class YtDlpService:
         cloned = copy.deepcopy({k: v for k, v in opts.items() if k != "progress_hooks"})
         if "progress_hooks" in opts:
             cloned["progress_hooks"] = opts["progress_hooks"]
-        cloned["extractor_args"] = {"youtube": {"player_client": clients}}
+        extractor_args = dict(cloned.get("extractor_args") or {})
+        extractor_args["youtube"] = {"player_client": clients}
+        cloned["extractor_args"] = extractor_args
         return cloned
 
     def probe_url(self, url: str) -> Dict[str, Any]:
