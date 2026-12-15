@@ -159,7 +159,7 @@ def _yt_frontend_probe(url: str) -> Optional[Dict[str, Any]]:
             data = _json.loads(resp.read().decode())
         if data.get("formats"):
             return data
-        logger.warning("Frontend YouTube probe returned no formats")
+        logger.warning(f"Frontend YouTube probe returned no formats: status={data.get('playability_status')} reason={data.get('playability_reason')}")
     except Exception as e:
         logger.warning(f"Frontend YouTube probe failed: {e}")
     return None

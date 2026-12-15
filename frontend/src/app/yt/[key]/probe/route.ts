@@ -30,6 +30,8 @@ export async function POST(
       thumbnail_url:
         basic.thumbnail?.[basic.thumbnail.length - 1]?.url ?? null,
       formats: listFormats(info),
+      playability_status: info.playability_status?.status ?? null,
+      playability_reason: info.playability_status?.reason ?? null,
     });
   } catch (error) {
     console.error("YouTube probe failed:", error);
