@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 # check ("Sign in to confirm you're not a bot") from a datacenter IP.
 # Different Innertube clients are challenged at different rates.
 YOUTUBE_CLIENT_FALLBACKS = [
+    ["android_vr"],
     ["android_vr", "tv", "mweb", "web"],
     ["tv", "mweb", "web"],
     ["tv_embedded", "web_embedded"],
@@ -248,6 +249,8 @@ class YtDlpService:
         last_error = None
         for clients in attempts:
             attempt_opts = self._opts_with_clients(opts, clients) if clients else opts
+            if clients == ["android_vr"]:
+                attempt_opts.pop("cookiefile", None)
             try:
                 with yt_dlp.YoutubeDL(attempt_opts) as ydl:
                     info = ydl.extract_info(url, download=False)
@@ -446,6 +449,8 @@ class YtDlpService:
         last_error = None
         for clients in attempts:
             attempt_opts = self._opts_with_clients(opts, clients) if clients else opts
+            if clients == ["android_vr"]:
+                attempt_opts.pop("cookiefile", None)
             try:
                 with yt_dlp.YoutubeDL(attempt_opts) as ydl:
                     ydl.download([url])
