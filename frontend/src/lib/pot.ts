@@ -39,9 +39,12 @@ function ensureDom() {
     {
       url: "https://www.youtube.com/",
       referrer: "https://www.youtube.com/",
-      resources: { userAgent: USER_AGENT },
+      pretendToBeVisual: true,
     },
   );
+  Object.defineProperty(dom.window.navigator, "userAgent", {
+    get: () => USER_AGENT,
+  });
   Object.assign(globalThis, {
     window: dom.window,
     document: dom.window.document,
