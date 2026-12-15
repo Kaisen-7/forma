@@ -31,6 +31,18 @@ def _is_bot_check(error: Exception) -> bool:
     return "not a bot" in msg or "sign in to confirm" in msg
 
 
+def _is_retryable_client_error(error: Exception) -> bool:
+    """Errors another Innertube client may not hit: bot check, or a
+    client that returns no downloadable formats (PO-token gated)."""
+    msg = str(error).lower()
+    return (
+        _is_bot_check(error)
+        or "requested format is not available" in msg
+        or "no video formats found" in msg
+        or "only images are available" in msg
+    )
+
+
 def friendly_media_error(error: Exception) -> str:
     """Short user-facing message; raw yt-dlp errors are unreadable."""
     if _is_bot_check(error):
@@ -40,6 +52,8 @@ def friendly_media_error(error: Exception) -> str:
             "cookies YouTube di server (YTDLP_COOKIES_B64)."
         )
     msg = str(error)
+    if "requested format is not available" in msg.lower():
+        return "YouTube tidak memberikan format unduhan untuk video ini dari server (gerbang PO token). Coba lagi nanti atau gunakan platform lain."
     if "private video" in msg.lower():
         return "Video ini privat dan tidak bisa diakses."
     if "video unavailable" in msg.lower() or "removed" in msg.lower():
@@ -180,8 +194,17 @@ class YtDlpService:
             except Exception as e:
                 last_error = e
                 logger.warning(f"yt-dlp probe attempt clients={clients} failed: {e}")
-                if not _is_bot_check(e):
+                if not _is_retryable_client_error(e):
                     break
+        if info is None and last_error is not None and "format" in str(last_error).lower():
+            # Metadata is still useful even if every client gates formats.
+            try:
+                meta_opts = dict(opts)
+                meta_opts["ignore_no_formats_error"] = True
+                with yt_dlp.YoutubeDL(meta_opts) as ydl:
+                    info = ydl.extract_info(url, download=False)
+            except Exception:
+                pass
         if info is None:
             logger.error(f"yt-dlp probe failed for URL {url}: {last_error}")
             raise ValueError(friendly_media_error(last_error))
@@ -373,7 +396,7 @@ class YtDlpService:
                 for partial in output_dir.iterdir():
                     if partial.is_file():
                         partial.unlink(missing_ok=True)
-                if not _is_bot_check(e):
+                if not _is_retryable_client_error(e):
                     break
         if last_error is not None:
             raise ValueError(friendly_media_error(last_error))
