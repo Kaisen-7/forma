@@ -11,6 +11,7 @@
  */
 import { createHash } from "node:crypto";
 import { JSDOM } from "jsdom";
+import { createCanvas } from "@napi-rs/canvas";
 import { Innertube } from "youtubei.js";
 import { BotGuardClient } from "bgutils-js/botguard";
 import { WebPoMinter } from "bgutils-js/webpo";
@@ -42,6 +43,30 @@ function ensureDom() {
       pretendToBeVisual: true,
     },
   );
+  // Real canvas implementation for BotGuard fingerprinting; jsdom
+  // alone reports canvas as not implemented, which lowers the
+  // integrity score of minted tokens.
+  const canvasProto = dom.window.HTMLCanvasElement.prototype as unknown as {
+    getContext: (type: string) => unknown;
+    toDataURL: (...args: unknown[]) => string;
+  };
+  canvasProto.getContext = function (this: Record<string, unknown>, type: string) {
+    if (type !== "2d") return null;
+    if (!this.__ctx) {
+      const width = (this.width as number) || 300;
+      const height = (this.height as number) || 150;
+      this.__canvas = createCanvas(width, height);
+      this.__ctx = (this.__canvas as ReturnType<typeof createCanvas>).getContext("2d");
+    }
+    return this.__ctx;
+  };
+  canvasProto.toDataURL = function (this: Record<string, unknown>, ...args: unknown[]) {
+    if (!this.__canvas) {
+      (canvasProto.getContext as (t: string) => unknown).call(this, "2d");
+    }
+    const canvas = this.__canvas as { toDataURL: (t?: string) => string };
+    return canvas.toDataURL(args[0] as string | undefined);
+  };
   Object.defineProperty(dom.window.navigator, "userAgent", {
     get: () => USER_AGENT,
   });
